@@ -1,0 +1,97 @@
+.main-header {
+    /* Sombra sutil para darle profundidad */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    position: fixed;   /* Fija el elemento a la ventana del navegador */
+    top: 0;            
+    left: 0;           
+    width: 100%;       
+    z-index: 1000;
+}
+
+.navbar-container {
+    height: 55px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #0033a0; 
+    color: white;
+    padding: 10px 20px;
+}
+
+.navbar-center {
+    display: flex;
+    gap: 15px; 
+    /*height: 100%;
+    width: 33%;*/
+    /*background-color: #1000a0;*/
+}
+
+.navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.sub-navbar {
+    background-color: #f0f4f8;
+    padding: 8px 20px;
+    text-align: right;
+    font-size: 0.9em;
+    color: #333;
+}
+
+.navbar-logo {
+    height: 40px;
+    width: 40px;
+}
+
+.navbar-menu {
+    height: 30px;
+    font-size: 1.5em;
+    margin-right: 15px;
+    cursor: pointer;
+}
+
+.nav-button {
+    width: 150px;
+    background-color: #0047ba;
+    color: white;
+    border: 1px solid white;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.nav-button:hover {
+    background-color: #0056e0;
+}
+
+.nav-icon {
+    cursor: pointer;
+    width: 20px; 
+    height: 20px;
+    color: #FFF;
+    position: center;
+}
+
+.nav-icon path {
+    fill: #FFFF
+    color(srgb white);
+}
+
+.nav-icon path,
+.nav-icon circle,
+.nav-icon rect {
+  fill: currentColor; 
+}
+
+.nav-icon:hover {
+  color: #d0d0d0;
+}

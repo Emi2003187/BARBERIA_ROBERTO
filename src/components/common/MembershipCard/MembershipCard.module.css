@@ -1,0 +1,77 @@
+.membership-card {
+  background-color: white;
+  border-radius: 15px;
+  padding: 30px;
+  width: 320px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  display: flex; /* Mantenemos flexbox */
+  flex-direction: column; /* En modo columna */
+  text-align: left;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  height: 100%; 
+  box-sizing: border-box;
+}
+
+.membership-card.highlighted {
+  transform: scale(1.05);
+  box-shadow: 0 15px 30px rgba(255, 215, 0, 0.3);
+  border: 2px solid #0056e0;
+}
+
+/* ... (las otras reglas como .card-header, .card-price, etc., se quedan igual) ... */
+.card-header h2 {
+  font-size: 1.8em;
+  margin: 0;
+}
+
+.card-price {
+  font-size: 2.2em;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+.card-price span {
+  font-size: 0.5em;
+  font-weight: normal;
+  color: #555;
+}
+
+.card-description, .card-ideal-for {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.card-features {
+  margin-bottom: 20px;
+  padding-left: 20px;
+  flex-grow: 1;
+}
+
+.card-features li {
+  margin-bottom: 10px;
+}
+
+
+/* --- AJUSTE 2: MODIFICADO --- */
+/* Esta es la regla mágica. La aplicamos al contenedor del botón */
+.card-action {
+  margin-top: auto; /* Empuja este elemento hasta el fondo del contenedor flex */
+  padding-top: 20px;  /* Un poco de espacio para que no se pegue al texto de arriba */
+  width: 100%;
+}
+
+.obtain-plan-button {
+  background-color: #0056e0;
+  color: white;
+  border: none;
+  padding: 15px;
+  width: 100%;
+  border-radius: 8px;
+  font-size: 1.1em;
+  cursor: pointer;
+  /* Quitamos el 'margin-top: auto' de aquí si lo teníamos */
+}
+
+.obtain-plan-button:hover {
+  background-color: #0047ba;
+}

@@ -1,0 +1,148 @@
+.client-appointments-content {
+    padding-top: 10px; /* Ajuste para el navbar fijo */
+    padding-left: 10px;
+    min-height: 800px;
+}
+
+.page-header {
+    display: flex;
+    flex-direction: column;   /* Cambia la dirección a vertical */
+    align-items: flex-start; /* Alinea los elementos a la izquierda */
+    gap: 5px;                 /* Añade un espacio entre el título y el botón */
+    margin-bottom: 25px;
+}
+
+.page-header h1 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.add-button {
+    background-color: #0056e0;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.add-button:hover {
+    background-color: #0047ba;
+}
+
+.table-container {
+    background-color: #D4D4D4;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    width: 97%;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse; /* Une los bordes de las celdas */
+    color: white;
+    background: #0840b7;
+}
+
+.data-table th,
+.data-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.data-table thead {
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+.data-table thead th {
+    font-weight: 600;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none; /* Quita el borde de la última fila */
+}
+
+.actions-cell {
+    display: flex;
+    gap: 15px; /* Espacio entre los íconos */
+}
+
+.action-icon {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    fill: #ffffff;
+    transition: fill 0.2s ease-in-out;
+}
+
+.action-icon:hover {
+    fill: #7b7c7e;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.sectionTitle {
+    font-size: 1.2rem;
+    color: #333;
+    border-bottom: 2px solid #1B76FC;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    display: inline-block;
+}
+
+/* --- BADGES DE ESTADO --- */
+.statusBadge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    display: inline-block;
+}
+
+.statusPending {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+.statusConfirmed {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.statusCompleted {
+    background-color: #e2e3e5;
+    color: #383d41;
+    border: 1px solid #d6d8db;
+}
+
+.statusCancelled {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.confirm-icon:hover {
+    fill: #28a745; /* Verde éxito */
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+.cancel-icon:hover {
+    fill: #d81515; /* Verde éxito */
+    transform: scale(1.1);
+    cursor: pointer;
+}

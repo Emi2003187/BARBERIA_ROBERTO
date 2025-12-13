@@ -1,0 +1,399 @@
+/**
+ * Header Component Styles
+ * Independent styles for the Header constructor
+ */
+
+/* Header Container */
+.header {
+    background: white;
+    padding: 15px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    position: relative;
+    z-index: 1000;
+}
+
+.header .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* Logo Styles */
+.header .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.header .logo:hover {
+    transform: scale(1.05);
+}
+
+.header .logo-icon {
+    background: #1B76FC;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: background 0.3s ease;
+}
+
+.header .logo:hover .logo-icon {
+    background: #1565d9;
+}
+
+.header .logo-text {
+    color: #1B76FC;
+    transition: color 0.3s ease;
+}
+
+.header .logo:hover .logo-text {
+    color: #1565d9;
+}
+
+/* Search Bar Styles */
+.header .search-bar {
+    flex: 1;
+    max-width: 400px;
+    margin: 0 20px;
+}
+
+.header .search-bar input {
+    width: 100%;
+    padding: 10px 15px;
+    border: 2px solid #e5e7eb;
+    border-radius: 25px;
+    outline: none;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.header .search-bar input:focus {
+    border-color: #1B76FC;
+    box-shadow: 0 0 0 3px rgba(27, 118, 252, 0.1);
+}
+
+.header .search-bar input::placeholder {
+    color: #9ca3af;
+    transition: color 0.3s ease;
+}
+
+.header .search-bar input:focus::placeholder {
+    color: #6b7280;
+}
+
+/* Navigation Menu */
+.header .nav-menu {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+}
+
+.header .nav-menu a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+    padding: 5px 0;
+}
+
+.header .nav-menu a:hover {
+    color: #1B76FC;
+}
+
+.header .nav-menu a.active {
+    color: #1B76FC;
+}
+
+.header .nav-menu a.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #1B76FC;
+    border-radius: 1px;
+}
+
+.header .nav-menu a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    right: 50%;
+    height: 2px;
+    background: #1B76FC;
+    border-radius: 1px;
+    transition: all 0.3s ease;
+}
+
+.header .nav-menu a:hover::after {
+    left: 0;
+    right: 0;
+}
+
+/* Header Actions */
+.header .header-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.header .nav-links {
+    display: flex;
+    gap: 20px;
+    font-size: 12px;
+}
+
+.header .nav-links a {
+    text-decoration: none;
+    color: #666;
+    transition: color 0.3s ease;
+}
+
+.header .nav-links a:hover {
+    color: #1B76FC;
+}
+
+.header .user-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Wishlist and Cart */
+.header .wishlist, 
+.header .cart {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.header .wishlist:hover,
+.header .cart:hover {
+    background: #f3f4f6;
+    transform: translateY(-1px);
+}
+
+.header .badge {
+    background: #1B76FC;
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 16px;
+    text-align: center;
+    font-weight: 600;
+    line-height: 1;
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.header .badge:empty {
+    display: none;
+}
+
+/* Login Button */
+.header .login-btn {
+    text-decoration: none;
+    color: #1B76FC;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.header .login-btn:hover {
+    background: #1B76FC;
+    color: white;
+    border-color: #1B76FC;
+}
+
+/* Icon Styles */
+.header .icon {
+    font-size: 18px;
+    transition: transform 0.3s ease;
+}
+
+.header .wishlist:hover .icon,
+.header .cart:hover .icon {
+    transform: scale(1.1);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .header .nav-menu {
+        gap: 20px;
+    }
+    
+    .header .search-bar {
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header .container {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .header .search-bar {
+        order: 3;
+        max-width: 100%;
+        margin: 10px 0;
+    }
+    
+    .header .nav-menu {
+        order: 2;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .header .header-actions {
+        order: 1;
+        flex-direction: row;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .header .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .header .user-actions {
+        gap: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .header {
+        padding: 10px 0;
+    }
+    
+    .header .container {
+        padding: 0 15px;
+        gap: 10px;
+    }
+    
+    .header .logo {
+        font-size: 16px;
+    }
+    
+    .header .logo-icon {
+        width: 25px;
+        height: 25px;
+        font-size: 14px;
+    }
+    
+    .header .nav-menu {
+        gap: 10px;
+    }
+    
+    .header .nav-menu a {
+        font-size: 14px;
+    }
+    
+    .header .search-bar input {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+    
+    .header .user-actions {
+        gap: 8px;
+    }
+    
+    .header .nav-links {
+        gap: 10px;
+        font-size: 11px;
+    }
+}
+
+/* Loading States */
+.header .loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.header .loading .logo-icon {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Focus States for Accessibility */
+.header .nav-menu a:focus,
+.header .login-btn:focus,
+.header .wishlist:focus,
+.header .cart:focus {
+    outline: 2px solid #1B76FC;
+    outline-offset: 2px;
+}
+
+.header .search-bar input:focus {
+    outline: none; /* Custom focus styles already applied */
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    .header {
+        border-bottom: 2px solid #333;
+    }
+    
+    .header .nav-menu a {
+        color: #000;
+    }
+    
+    .header .nav-menu a:hover {
+        background: #000;
+        color: #fff;
+    }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    .header *,
+    .header *::before,
+    .header *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

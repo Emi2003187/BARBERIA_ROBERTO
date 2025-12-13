@@ -1,0 +1,104 @@
+.image-uploader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.image-preview {
+  width: 150px;
+  height: 150px;
+  border: 2px dashed #ccc;
+  border-radius: 50%; /* Círculo */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.image-icon {
+  width: 100px; 
+  height: 100px;
+}
+
+.image-icon path {
+  fill: #424242;
+}
+
+/* Ocultamos el input de archivo por defecto */
+input[type="file"] {
+  display: none;
+}
+
+/* Creamos un botón personalizado que activa el input oculto */
+.custom-file-upload {
+  display: inline-block;
+  padding: 10px 20px;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.form-actions-multiple {
+  display: flex;
+  gap: 15px;
+}
+
+.button-primary, .button-secondary {
+  flex-grow: 1; /* Hacen que ambos botones ocupen el mismo espacio */
+  padding: 15px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1.1em;
+  cursor: pointer;
+}
+
+.button-primary {
+  background-color: #0056e0;
+  color: white;
+}
+
+.button-secondary {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #555;
+  text-align: left;
+  font-size: 9pt;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1em;
+}
+
+.password-toggle-icon {
+    position: absolute;
+    right: 300px;
+    top: 183px;
+    cursor: pointer;
+    color: #888;
+    font-size: 1rem;
+    background: none;
+    border: none;
+    padding: 0;
+    z-index: 10;
+}
+
+.password-toggle-icon:hover {
+    color: #1B76FC;
+}

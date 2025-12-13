@@ -1,0 +1,67 @@
+/* src/pages/HomePage/HomePage.css */
+
+.main-content {
+    /* Espaciado interno para que el contenido no pegue a los bordes */
+    height: 1000px;
+    padding: 25px;
+    background-color: #f9f9f9;
+}
+
+.welcome-header {
+    margin-bottom: 25px; /* Espacio debajo del saludo */
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #333;
+}
+
+.welcome-header h1{
+    margin-top: 0px;
+}
+
+.features-grid {
+    /* Usamos Grid para crear una cuadrícula de 3 columnas */
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 columnas de igual tamaño */
+    gap: 25px; /* Espacio entre las tarjetas */
+    margin-bottom: 30px;
+}
+
+.feature-card {
+    height: 285px;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    overflow: hidden; /* Para que la imagen no se salga de los bordes redondeados */
+    text-align: center;
+    transition: transform 0.2s ease-in-out;
+}
+
+.feature-card:hover {
+    /* Efecto sutil al pasar el mouse */
+    transform: translateY(-5px);
+}
+
+.card-image {
+    width: 100%; /* La imagen ocupa todo el ancho de la tarjeta */
+    height: 200px;
+    object-fit: cover; /* Evita que la imagen se deforme */
+}
+
+.card-text {
+    padding: 10px;
+    font-size: 1.1em;
+    color: #333;
+}
+
+.promo-banner {
+    height: 400px;
+    background-image: url('../../assets/images/banner-instalaciones.jpg');
+    background-size: cover;
+    background-position: center;
+    color: white; /* Color del texto sobre la imagen */
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); /* Sombra para que el texto sea legible */
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

@@ -1,0 +1,64 @@
+.memberships-page {
+  /* Imagen de fondo */
+  background-image: url('../../assets/images/banner-instalaciones.jpg'); /* Reutilizamos la imagen del banner */
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* Fija el fondo al hacer scroll */
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Capa oscura sobre el fondo para mejorar legibilidad 
+.memberships-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1;
+}*/
+
+.memberships-content {
+  position: relative;
+  z-index: 2;
+  padding: 40px 20px;
+  text-align: center;
+  padding-top: 50px;
+}
+
+.page-header {
+  color: white;
+  font-size: 2.5em;
+  font-weight: bold;
+  margin-bottom: 40px;
+  text-shadow: 
+     -1px -1px 0 #000,  
+      1px -1px 0 #000,
+     -1px  1px 0 #000,
+      1px  1px 0 #000;
+}
+
+.memberships-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+  align-items: stretch;
+  margin-top: 30px;
+}
+
+.loading-container, .error-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-size: 1.5rem;
+    color: #fff; /* Asumiendo fondo oscuro */
+    background-color: #111; /* Asumiendo fondo oscuro */
+}
+
+.error-container {
+    color: #ff4d4d;
+}

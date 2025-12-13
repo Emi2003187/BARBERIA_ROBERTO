@@ -1,0 +1,114 @@
+.admin-appointments-content {
+    padding-top: 0px;
+    padding-left: 0px;
+}
+
+.page-header {
+    display: flex;
+    flex-direction: column;   /* Cambia la dirección a vertical */
+    align-items: flex-start; /* Alinea los elementos a la izquierda */
+    gap: 5px;                 /* Añade un espacio entre el título y el botón */
+    margin-bottom: 25px;
+    margin-left: 10px;
+}
+
+.page-header h1 {
+    font-size: 1.8em;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.add-button {
+    background-color: #0056e0;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.add-button:hover {
+    background-color: #0047ba;
+}
+
+.table-container {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse; /* Une los bordes de las celdas */
+    color: white;
+    background: #0840b7;
+}
+
+.data-table th,
+.data-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.data-table thead {
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+.data-table thead th {
+    font-weight: 600;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none; /* Quita el borde de la última fila */
+}
+
+.actions-cell {
+    display: flex;
+    gap: 15px;
+}
+
+.action-icon {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    fill: #ffffff;
+    transition: fill 0.2s ease-in-out;
+}
+
+.action-icon:hover {
+    fill: #7b7c7e;
+}
+
+.page-header p {
+    margin-top: 1px;
+  color: #555; 
+  font-size: 1em;
+}
+
+.header-buttons-container {
+  display: flex;
+  gap: 15px;
+}
+
+/* Estilo para el botón de historial (reutilizado) */
+.button-secondary {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 1em;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.button-secondary:hover {
+  background-color: #5a6268;
+}

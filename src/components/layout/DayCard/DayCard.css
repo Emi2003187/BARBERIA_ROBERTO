@@ -1,0 +1,157 @@
+.day-card {
+  background-color: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 15px; /* Espacio entre secciones internas */
+}
+
+.day-card-title {
+  text-align: center;
+  margin: 0;
+  font-size: 1.2em;
+  color: #0033a0;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+
+/* --- Estilos para el estado activo --- */
+.time-slots {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.time-slot label {
+  font-weight: bold;
+  font-size: 0.9em;
+  color: #555;
+  display: block;
+}
+
+.time-slot span {
+  font-size: 0.9em;
+  color: #333;
+}
+
+.capacity-info > label {
+  font-weight: bold;
+  font-size: 0.9em;
+  display: block;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.capacity-details {
+  display: flex;
+  align-items: center;
+  gap: 120px;
+  background-color: #f8f9fa;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.capacity-box {
+  background-color: #e0e0e0;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+.duration-info small {
+  display: block;
+  font-size: 0.8em;
+  color: #777;
+}
+
+/* --- Estilos para el estado inactivo --- */
+.day-card.is-inactive {
+  background-color: #e9ecef;
+}
+
+.inactive-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  min-height: 200px;
+}
+
+.rest-icon {
+  width: 60px;
+  height: 60px;
+  fill: #dc3545;
+  background-color: white;
+  border-radius: 50%;
+  padding: 10px;
+}
+
+.inactive-content p {
+  font-weight: bold;
+  font-size: 1.1em;
+  margin: 0;
+}
+
+/* --- Botón para cambiar estado --- */
+.day-toggle-button {
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: auto; 
+  transition: background-color 0.2s;
+}
+
+.day-toggle-button:hover {
+  background-color: #e0e0e0;
+}
+
+.time-input {
+  background: none;
+  border: none;
+  font-size: 0.9em;
+  color: #333;
+  width: 100%; 
+  text-align: center;
+}
+
+.break-inputs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.break-inputs .time-input {
+  width: 90px;
+}
+
+/* Modificamos la clase .capacity-box para que funcione con un input */
+.capacity-box {
+  background-color: #e0e0e0;
+  padding: 10px 0; 
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 1.2em;
+  width: 60px;
+  text-align: center;
+}
+
+/* Opcional: Ocultar las flechas del input de número en algunos navegadores */
+.capacity-box::-webkit-outer-spin-button,
+.capacity-box::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.capacity-box {
+  -moz-appearance: textfield;
+}

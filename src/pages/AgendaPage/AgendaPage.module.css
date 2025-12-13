@@ -1,0 +1,175 @@
+.agenda-content {
+  background-color: #f4f7fa;
+  margin-right: 20px;
+}
+
+.agenda-header {
+  text-align: left;
+  margin-bottom: 20px;
+  margin-left: 10px;
+  margin-top: 0px;
+}
+
+.agenda-header h1{
+  margin-top: 0px;
+}
+
+.calendar-container {
+  max-width: 900px;
+  margin: auto;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* --- Estilos para personalizar react-calendar --- */
+
+/* Contenedor general del calendario */
+.agenda-calendar-container {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.agenda-calendar-container :global(.react-calendar) {
+  width: 100%;
+  border: none;
+  font-family: sans-serif;
+}
+
+/* Navegación (flechas y mes/año) */
+.agenda-calendar-container :global(.react-calendar__navigation button) {
+  font-size: 1.5em;
+  font-weight: bold;
+}
+
+.agenda-calendar-container :global(.react-calendar__navigation__label) {
+  font-size: 1.5em !important;
+  font-weight: bold;
+}
+
+/* Días de la semana (D, L, M...) */
+.agenda-calendar-container :global(.react-calendar__month-view__weekdays__weekday abbr) {
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+/* Cuadros de los días */
+.agenda-calendar-container :global(.react-calendar__tile) {
+  height: 100px; /* Altura de cada cuadro */
+  border: 2px solid #a9c2e8; /* Borde morado claro */
+  border-radius: 8px;
+  text-align: left;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Días que no pertenecen al mes actual */
+.agenda-calendar-container :global(.react-calendar__month-view__days__day--neighboringMonth) {
+  color: #ccc;
+}
+
+/* Estilo para el día seleccionado y el día de hoy */
+.agenda-calendar-container :global(.react-calendar__tile--now),
+.agenda-calendar-container :global(.react-calendar__tile--active) {
+  background-color: #e6f0ff;
+}
+
+/* Contenedor de la información de citas */
+.appointment-info {
+  background-color: #1B76FC;
+  border-radius: 4px;
+  padding: 5px;
+  font-size: 0.8em;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.appointment-info-wrapper {
+    cursor: pointer;
+}
+
+.history-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
+.PENDIENTE { background: #ffeeba; color: #856404; }
+.CONFIRMADA { background: #d4edda; color: #155724; }
+.COMPLETADA { background: #cce5ff; color: #004085; }
+.CANCELADA { background: #f8d7da; color: #721c24; }
+
+.table-container {
+    background-color: #D4D4D4;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    width: 97%;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse; /* Une los bordes de las celdas */
+    color: white;
+    background: #0840b7;
+}
+
+.history-table th,
+.history-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.history-table thead {
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+.history-table thead th {
+    font-weight: 600;
+}
+
+.history-table tbody tr:last-child td {
+    border-bottom: none; /* Quita el borde de la última fila */
+}
+
+.actions-cell {
+    display: flex;
+    gap: 15px; /* Espacio entre los íconos */
+}
+
+.action-icon {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    fill: #ffffff;
+    transition: fill 0.2s ease-in-out;
+}
+
+.action-icon:hover {
+    fill: #7b7c7e;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.sectionTitle {
+    font-size: 1.2rem;
+    color: #333;
+    border-bottom: 2px solid #1B76FC;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    display: inline-block;
+}

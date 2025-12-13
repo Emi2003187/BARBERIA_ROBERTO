@@ -1,0 +1,303 @@
+.add-membership-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-title {
+  margin-top: 0;
+  margin-bottom: 5px;
+  align-self: flex-start;
+}
+
+.form-row {
+  align-items: flex-start;
+  display: flex;
+  gap: 20px;
+}
+
+.form-group {
+  flex: 1; /* Ocupa el espacio disponible */
+}
+
+.form-group label, .form-group-checkbox label {
+  display: block;
+  /*margin-bottom: 8px;*/
+  font-weight: bold;
+  color: #FFFF;
+}
+
+.form-group input[type="text"], .form-group input[type="password"], .form-group input[type="email"], .form-group input[type="tel"], .form-group textarea {
+  width: 90%;
+  padding: 10px;
+  background-color: #FFFF;
+  border: none;
+  border-bottom: 2px solid #5c85d6;
+  color: black;
+  font-size: 1em;
+}
+
+.form-group textarea {
+  background-color: #FFFF;
+  border: 2px solid #5c85d6;
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.input-description {
+  font-size: 0.8em;
+  color: #a9c2e8;
+  margin-top: 5px;
+}
+
+.form-group-checkbox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.benefits-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background-color: #0a40b1;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.benefits-section h3 {
+  margin-top: 0px;
+}
+
+.add-benefit-button {
+  background-color: #5c85d6;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+.benefits-table-container {
+  width: 97%;
+  background-color: white;
+  color: #333;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.benefits-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.benefits-table th, .benefits-table td {
+  text-align: left;
+  padding: 8px;
+}
+
+.delete-button {
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #0056e0;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.form-actions .button-primary,
+.form-actions .button-secondary {
+  flex: 1;
+  padding: 12px;
+}
+
+.form-select {
+  width: 100%;
+  padding: 10px;
+  background-color: #0033a0;
+  border: none;
+  border-bottom: 2px solid #5c85d6;
+  color: white;
+  font-size: 1em;
+}
+
+/* Estilos para el cargador de imagen de perfil */
+.image-uploader-container {
+  /*display: flex;
+  flex-direction: column;
+  margin-left: 80px;*/
+
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Centra los elementos horizontalmente */
+  gap: 10px; /* Espacio entre elementos */
+  padding: 20px;
+  border: 1px dashed #5800a0; /* Borde punteado para indicar un área de carga */
+  border-radius: 8px;
+  background-color: #0033a0;
+  width: 100%; /* O el ancho que necesites */
+  max-width: 300px; /* Limita el ancho del contenedor */
+  margin-left: auto; /* Centra el contenedor si no es 100% ancho */
+  margin-right: auto;
+}
+
+.image-uploader-label {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.image-preview-circle {
+  width: 120px; /* Tamaño del círculo */
+  height: 120px;
+  border-radius: 50%; /* Lo hace circular */
+  overflow: hidden; /* Corta cualquier parte de la imagen que sobresalga */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #e0e0e0; /* Color de fondo por defecto */
+  border: 2px solid #1B76FC; /* Borde para que destaque */
+  margin-bottom: 10px;
+}
+
+.image-preview-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin-top: 8px;
+}
+
+.profile-image-preview {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%; /* Círculo */
+  background-color: #0033a0;
+  border: 2px solid #5c85d6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden; /* Para que la imagen no se salga del círculo */
+}
+
+.profile-image-icon {
+  width: 60px;
+  height: 60px;
+  fill: #a9c2e8; /* Un color de ícono más suave */
+}
+
+.profile-image {
+  width: 100px;
+  height: 100px;
+}
+
+.profile-pic-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Asegura que la imagen cubra el círculo sin distorsionarse */
+}
+
+.profile-pic-placeholder {
+  width: 70%; /* Tamaño del icono dentro del círculo */
+  height: 70%;
+  color: #666; /* Color del icono */
+}
+
+.file-input-hidden {
+  display: none;
+}
+
+/* Ocultamos el input de archivo por defecto */
+.image-uploader-container input[type="file"] {
+  display: none;
+}
+
+/* Botón personalizado para subir archivo */
+.custom-file-upload-button {
+  background-color: #5c85d6;
+  color: white;
+  padding: 8px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+}
+
+/* En tu MembershipForm.module.css (o un archivo CSS global) */
+.form-group-checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center; /* Centra el texto con el checkbox */
+  justify-content: flex-start;
+  padding-top: 24px; /* Para alinear con los otros inputs */
+  gap: 10px; /* Espacio entre el check y el label */
+}
+
+.form-group-checkbox input[type="checkbox"] {
+  width: 20px; /* Tamaño del checkbox */
+  height: 20px;
+  margin-top: 15px
+}
+
+.form-group-checkbox label {
+  /* Quita los estilos de label de arriba */
+  margin: 0px;
+  padding: 0;
+  position: static;
+  color: #fff;
+}
+
+.button-primary {
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.3s ease;
+  background-color: #1B76FC;
+}
+
+.button-primary:hover {
+  background-color: #1a60cc;
+}
+
+.button-secondary {
+  background-color: #6c757d;
+  color: white;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.3s ease;
+}
+
+.button-secondary:hover {
+  background-color: #5a6268;
+}
+
+.password-toggle-icon {
+    position: absolute;
+    right: 300px;
+    top: 183px;
+    cursor: pointer;
+    color: #888;
+    font-size: 1rem;
+    background: none;
+    border: none;
+    padding: 0;
+    z-index: 10;
+}
+
+.password-toggle-icon:hover {
+    color: #1B76FC;
+}

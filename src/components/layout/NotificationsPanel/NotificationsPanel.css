@@ -1,0 +1,60 @@
+.notifications-panel {
+  position: absolute;
+  top: 50px;
+  right: 15px; 
+  width: 320px;
+  max-height: 400px;
+  overflow-y: auto;
+  background-color: #001f6e;
+  color: white;
+  border: 1px solid #5c85d6;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  z-index: 1900;
+}
+
+.notifications-header {
+  padding: 10px 15px;
+  border-bottom: 1px solid #5c85d6;
+}
+
+.notifications-header h3 {
+  margin: 0;
+  font-size: 1.2em;
+}
+
+.notifications-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.notification-item {
+  padding: 15px;
+  border-bottom: 1px solid #5c85d6;
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.notification-item p {
+  margin: 0;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
+.notification-close-icon {
+  width: 16px;
+  height: 16px;
+  fill: #a9c2e8;
+  cursor: pointer;
+}

@@ -1,0 +1,143 @@
+/* Puedes reutilizar los estilos de Modal.css para la base del modal,
+   pero estos son específicos para el contenido interno de este modal. */
+
+.appointment-details-modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: #001f6e; 
+  color: white;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.modal-title-details {
+  margin-top: 0;
+  text-align: center;
+  font-size: 1.8em;
+  color: white;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding-bottom: 15px;
+}
+
+.appointments-table-container {
+  background-color: white;
+  border-radius: 8px;
+  overflow: hidden; 
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.appointments-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #333; 
+}
+
+.appointments-table th,
+.appointments-table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.appointments-table thead {
+  background-color: #f8f9fa;
+}
+
+.appointments-table thead th {
+  font-weight: 600;
+}
+
+.appointments-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Estilos específicos para el checkbox */
+.appointments-table input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: #0056e0; /* Color del checkbox cuando está marcado */
+  border: 2px solid #ccc;
+  border-radius: 4px;
+}
+
+.modal-actions-details {
+  display: flex;
+  justify-content: center; /* Centrar los botones */
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.button-primary {
+  background-color: #0056e0;
+  color: white;
+  border: none;
+  padding: 10px 25px;
+  border-radius: 6px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.button-primary:hover {
+  background-color: #0047ba;
+}
+
+.button-secondary {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 10px 25px;
+  border-radius: 6px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.button-secondary:hover {
+  background-color: #5a6268;
+}
+
+.btnComplete {
+    background: #28a745; color: white; border: none; 
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer; margin-right: 5px;
+}
+.btnCancel {
+    background: #dc3545; color: white; border: none; 
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    display: inline-block;
+}
+
+/* Colores según el estado */
+.PENDIENTE {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+.CONFIRMADA {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.COMPLETADA {
+    background-color: #cce5ff;
+    color: #004085;
+    border: 1px solid #b8daff;
+}
+
+.CANCELADA {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}

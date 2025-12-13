@@ -1,0 +1,56 @@
+/* Hereda los estilos base de .day-card */
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.settings-content {
+    display: flex;
+    text-align: left;
+}
+
+.settings-content label {
+  font-weight: bold;
+  font-size: 0.9em;
+  display: block;
+  margin-bottom: 15px;
+}
+
+.settings-row {
+  margin: 15px;
+}
+
+.settings-input-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.settings-input {
+  width: 40px;
+  height: 15px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: bold;
+}
+
+.save-schedule-button {
+  background-color: #0056e0; /* Un color primario para destacar */
+  color: white;
+  border: none;
+  width: 100%;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 1.1em;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: auto; /* Empuja el botón al final de la tarjeta */
+  transition: background-color 0.3s;
+}
+
+.save-schedule-button:hover {
+  background-color: #0047ba;
+}

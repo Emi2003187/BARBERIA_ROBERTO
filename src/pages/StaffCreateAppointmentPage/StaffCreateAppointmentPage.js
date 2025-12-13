@@ -1,0 +1,389 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import Calendar from 'react-calendar';
+import 'react-calendar/dist/Calendar.css';
+import { userService } from '../../services/userService';
+import { appointmentService } from '../../services/appointmentService';
+import { catalogService } from '../../services/catalogService';
+import styles from './StaffCreateAppointmentPage.module.css';
+import Select from 'react-select';
+
+// Helper para formatear fecha para API (YYYY-MM-DD)
+const formatDateForApi = (date) => {
+    return date.toISOString().split('T')[0];
+};
+
+const StaffCreateAppointmentPage = () => {
+  
+  // Estados de datos para el catálogo
+  const [services, setServices] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [barbers, setBarbers] = useState([]);
+  
+  // Estados de selección
+  const [selectedService, setSelectedService] = useState(null); // Objeto completo
+  const [selectedProducts, setSelectedProducts] = useState([]); // Array de objetos
+  const [selectedBarberId, setSelectedBarberId] = useState('');
+  
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [availableTimes, setAvailableTimes] = useState([]); 
+  const [selectedTime, setSelectedTime] = useState('');
+  const [comments, setComments] = useState('');
+
+  // Estados de carga
+  const [loadingCatalogs, setLoadingCatalogs] = useState(true);
+  const [loadingTimes, setLoadingTimes] = useState(false);
+
+  // Estados de clientes
+  const [clients, setClients] = useState([]); // Lista de clientes
+  const [selectedClientId, setSelectedClientId] = useState(''); // ID seleccionado
+
+  // Usamos useMemo para que no se recalcule en cada render, solo cuando 'clients' cambie.
+  const clientOptions = useMemo(() => {
+    return clients.map(profile => ({
+        // El valor real que necesitamos para la API (ID de Usuario)
+        value: profile.usuario.id, 
+        // Lo que se muestra en la lista y por lo que se puede buscar
+        label: `${profile.usuario.nombres} ${profile.usuario.apellidos} (${profile.usuario.username})` 
+    }));
+  }, [clients]);
+
+  // Carga inicial de catálogos
+  useEffect(() => {
+    const loadData = async () => {
+        try {
+            const [srv, prod, barbs, clientsData] = await Promise.all([
+                appointmentService.getAllServices(),
+                catalogService.getAllProducts(),
+                appointmentService.getAllBarbers(),
+                userService.getAllUsers()
+            ]);
+            setServices(srv);
+            setProducts(prod);
+            setBarbers(barbs);
+            setClients(clientsData);
+        } catch (error) {
+            console.error("Error cargando catálogos", error);
+        } finally {
+            setLoadingCatalogs(false);
+        }
+    };
+    loadData();
+  }, []);
+
+  // Manejo de selección de servicio (solo 1 servicio)
+  const handleServiceChange = (e) => {
+      const serviceId = parseInt(e.target.value);
+      const serviceObj = services.find(s => s.id === serviceId);
+      setSelectedService(serviceObj);
+      
+      // Resetear barbero y horarios al cambiar servicio
+      setSelectedBarberId('');
+      setAvailableTimes([]);
+      setSelectedTime('');
+  };
+
+  // Manejo de productos (múltiples)
+  const handleProductAdd = (e) => {
+      const prodId = parseInt(e.target.value);
+      if (!prodId) return;
+      
+      const prodObj = products.find(p => p.id === prodId);
+      // Evitar duplicados
+      if (!selectedProducts.find(p => p.id === prodId)) {
+          setSelectedProducts(prev => [...prev, { ...prodObj, quantity: 1 }]);
+      }
+  };
+
+  const handleRemoveProduct = (id) => {
+      setSelectedProducts(prev => prev.filter(p => p.id !== id));
+  };
+
+  // Carga horarios disponibles
+  useEffect(() => {
+      const fetchAvailability = async () => {
+          if (!selectedBarberId || !selectedDate) return;
+          
+          setLoadingTimes(true);
+          setAvailableTimes([]); // Limpiar anteriores
+          
+          try {
+              const dateStr = formatDateForApi(selectedDate);
+              // Llamada al endpoint "Inteligente"
+              const times = await appointmentService.getAvailability(selectedBarberId, dateStr);
+              
+              // Si el endpoint no existe aún, usamos datos falsos para probar el UI
+              if (!times || times.length === 0) {
+                  // Simulación temporal
+                  setAvailableTimes(['10:00', '11:00', '16:00']); 
+              } else {
+                  setAvailableTimes(times);
+              }
+          } catch (error) {
+              console.error("Error obteniendo disponibilidad", error);
+          } finally {
+              setLoadingTimes(false);
+          }
+      };
+
+      fetchAvailability();
+  }, [selectedBarberId, selectedDate]);
+
+
+  // Enviar cita
+  const handleSubmit = async () => {
+      if (!selectedClientId) {
+          alert("Por favor selecciona un cliente para la cita.");
+          return;
+      }
+      
+      // Construir fecha ISO: "2025-11-28T17:00:00"
+      // Combinamos la fecha seleccionada con la hora seleccionada
+      const datePart = formatDateForApi(selectedDate); // "2025-11-28"
+      const dateTimeIso = `${datePart}T${selectedTime}:00`;
+
+      const payload = {
+          cliente_id: selectedClientId,
+          barbero_id: selectedBarberId,
+          servicio_id: selectedService.id,
+          base_corte_id: null,
+          fecha_hora: dateTimeIso,
+          estado: 'PENDIENTE',
+          es_corte_personalizado: false,
+          notas_cliente: comments,
+          notas_barbero: ""
+      };
+
+      try {
+          await appointmentService.createAppointment(payload);
+          alert("¡Cita agendada exitosamente para el cliente!");
+          // Redirigir al dashboard o limpiar formulario
+      } catch (error) {
+          alert("Error al agendar: " + error.message);
+      }
+  };
+
+  if (loadingCatalogs) return <div>Cargando servicios...</div>;
+
+    const customSelectStyles = {
+        control: (provided, state) => ({
+        ...provided,
+        borderColor: state.isFocused ? '#1B76FC' : '#ccc',
+        boxShadow: state.isFocused ? '0 0 0 1px #1B76FC' : null,
+        padding: '2px',
+        borderRadius: '4px',
+        }),
+        option: (provided, state) => ({
+        ...provided,
+        backgroundColor: state.isSelected ? '#1B76FC' : state.isFocused ? '#e6f0ff' : null,
+        color: state.isSelected ? 'white' : '#333',
+        })
+    };
+
+  return (
+    <div className={styles['page-container']}>
+      <main className={`${styles['main-content']} ${styles['create-appointment-content']}`}>
+        
+        {/* === IZQUIERDA: SERVICIOS Y BARBERO === */}
+        <div className={styles['left-section']}>
+          <h1>Agendar cita (staff)</h1>
+
+            {/* Selector de usuario (cliente) */}
+            <div className={styles['form-group']} style={{backgroundColor: '#f0f8ff', padding: '10px', borderRadius: '8px'}}>
+                <label style={{color: '#1B76FC', fontWeight: 'bold'}}>1. Buscar Cliente</label>
+                <Select
+                    // Opciones transformadas
+                    options={clientOptions} 
+                    
+                    // Manejador de cambios
+                    // 'selectedOption' es el objeto { value: 1, label: 'Juan' } o null
+                    onChange={(selectedOption) => setSelectedClientId(selectedOption ? selectedOption.value : '')}
+                    
+                    // Valor actual (Controlado)
+                    // Tenemos el ID (selectedClientId), pero el componente necesita el objeto completo.
+                    // Lo buscamos en las opciones.
+                    value={clientOptions.find(option => option.value === selectedClientId)}
+                    
+                    // Props adicionales de UX
+                    placeholder="Escribe para buscar..."
+                    isClearable // Permite borrar la selección con una 'x'
+                    isSearchable // Habilita la búsqueda por texto
+                    noOptionsMessage={() => "No se encontraron clientes"}
+                    
+                    // Estilos
+                    styles={customSelectStyles}
+                />
+            </div>
+          
+          {/* Selector de Servicio (Único) */}
+          <div className={styles['form-group']}>
+            <label>Seleccione un servicio</label>
+            <select onChange={handleServiceChange} value={selectedService ? selectedService.id : ''}>
+                <option value="">-- Elija un servicio --</option>
+                {services.map(s => (
+                    <option key={s.id} value={s.id}>
+                        {s.nombre} - ${s.precio} ({s.duracion_minutos} min)
+                    </option>
+                ))}
+            </select>
+          </div>
+
+          {/* Selector de Productos (Múltiples) */}
+          <div className={styles['form-group']}>
+            <label>Agregar productos (Opcional)</label>
+            <select onChange={handleProductAdd} value="">
+                <option value="">-- Elija un producto --</option>
+                {products.map(p => (
+                    <option key={p.id} value={p.id}>{p.nombre} - ${p.precio}</option>
+                ))}
+            </select>
+            {/* Lista de productos seleccionados */}
+            {(selectedService || selectedProducts.length > 0) && (
+                <div className={styles['items-table-container']}>
+                    <table className={styles['items-table']}>
+                        <thead>
+                            <tr>
+                                <th>Concepto</th>
+                                <th>Precio</th>
+                                <th style={{textAlign: 'center'}}>Cant.</th>
+                                <th style={{textAlign: 'center'}}>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {/* Fila del Servicio (Si hay uno seleccionado) */}
+                            {selectedService && (
+                                <tr>
+                                    <td>
+                                        <strong>{selectedService.nombre}</strong>
+                                        <br/>
+                                        <small style={{color:'#666'}}>Servicio Principal ({selectedService.duracion_minutos} min)</small>
+                                    </td>
+                                    <td>${parseFloat(selectedService.precio).toFixed(2)}</td>
+                                    <td style={{textAlign: 'center'}}>1</td>
+                                    <td style={{textAlign: 'center'}}>
+                                        <span style={{color: '#ccc'}}>-</span>
+                                    </td>
+                                </tr>
+                            )}
+
+                            {/* Filas de Productos (Mapeo dinámico) */}
+                            {selectedProducts.map(product => (
+                                <tr key={product.id}>
+                                    <td>{product.nombre}</td>
+                                    <td>${parseFloat(product.precio).toFixed(2)}</td>
+                                    <td style={{textAlign: 'center'}}>
+                                        {product.quantity || 1}
+                                    </td>
+                                    <td style={{textAlign: 'center'}}>
+                                        <button 
+                                            className={styles['delete-button']} 
+                                            onClick={() => handleRemoveProduct(product.id)}
+                                            title="Eliminar producto"
+                                        >
+                                            <i className="fa-solid fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                        
+                        {/* Fila de Total */}
+                        <tfoot>
+                            <tr style={{backgroundColor: '#f8f9fa', fontWeight: 'bold'}}>
+                                <td style={{textAlign: 'right'}}>Total Estimado:</td>
+                                <td>
+                                    ${(
+                                        (selectedService ? parseFloat(selectedService.precio) : 0) + 
+                                        selectedProducts.reduce((acc, p) => acc + parseFloat(p.precio) * (p.quantity || 1), 0)
+                                    ).toFixed(2)}
+                                </td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            )}
+          </div>
+
+          {/* Selector de Barbero (Solo si hay servicio) */}
+          {selectedService && (
+              <div className={styles['form-group']}>
+                <label>Seleccione el barbero</label>
+                <select 
+                    value={selectedBarberId} 
+                    onChange={(e) => setSelectedBarberId(e.target.value)}
+                >
+                    <option value="">-- Seleccione un barbero --</option>
+                    {barbers.map(b => (
+                        <option key={b.id} value={b.id}>
+                            {b.nombres} {b.apellidos}
+                        </option>
+                    ))}
+                </select>
+              </div>
+          )}
+          
+          <div className={styles['form-group']}>
+            <label>Comentarios</label>
+            <textarea 
+                rows="3" 
+                value={comments} 
+                onChange={(e) => setComments(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* === DERECHA: CALENDARIO Y HORAS === */}
+        <div className={styles['right-section']}>
+            {selectedService && selectedBarberId ? (
+                <>
+                    <h2>Selecciona Fecha y Hora</h2>
+                    <div className={styles['create-appointment-calendar']}>
+                        <Calendar 
+                            onChange={setSelectedDate}
+                            value={selectedDate}
+                            minDate={new Date()} // Bloquea días pasados
+                            locale="es-ES"
+                        />
+                    </div>
+
+                    <div className={styles['time-slots-container']}>
+                        {loadingTimes ? (
+                            <p>Buscando horarios...</p>
+                        ) : availableTimes.length > 0 ? (
+                            availableTimes.map(time => (
+                                <button 
+                                    key={time}
+                                    className={`${styles['time-slot']} ${selectedTime === time ? styles['selected'] : ''}`}
+                                    onClick={() => setSelectedTime(time)}
+                                >
+                                    {time}
+                                </button>
+                            ))
+                        ) : (
+                            <p>No hay horarios disponibles para este día.</p>
+                        )}
+                    </div>
+
+                    <div className={styles['form-actions']}>
+                        <button 
+                            className={styles['button-primary']} 
+                            onClick={handleSubmit}
+                            disabled={!selectedTime}
+                        >
+                            Confirmar Cita
+                        </button>
+                    </div>
+                </>
+            ) : (
+                <div className={styles['right-section-placeholder']}>
+                    <p>Por favor selecciona un servicio y un barbero para continuar.</p>
+                </div>
+            )}
+        </div>
+
+      </main>
+    </div>
+  );
+};
+
+export default StaffCreateAppointmentPage;

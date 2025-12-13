@@ -1,0 +1,83 @@
+.agenda-content {
+  padding: 20px;
+  padding-top: 100px;
+  background-color: #f4f7fa;
+}
+
+.agenda-header {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.calendar-container {
+  max-width: 900px;
+  margin: auto;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* --- Estilos para personalizar react-calendar --- */
+
+/* Contenedor general del calendario */
+.react-calendar {
+  width: 100%;
+  border: none;
+  font-family: sans-serif;
+}
+
+/* Navegación (flechas y mes/año) */
+.react-calendar__navigation button {
+  font-size: 1.5em;
+  font-weight: bold;
+}
+
+.react-calendar__navigation__label {
+  font-size: 1.5em !important;
+  font-weight: bold;
+}
+
+/* Días de la semana (D, L, M...) */
+.react-calendar__month-view__weekdays__weekday abbr {
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+/* Cuadros de los días */
+.react-calendar__tile {
+  height: 100px; /* Altura de cada cuadro */
+  border: 2px solid #a9c2e8; /* Borde morado claro */
+  border-radius: 8px;
+  text-align: left;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Días que no pertenecen al mes actual */
+.react-calendar__month-view__days__day--neighboringMonth {
+  color: #ccc;
+}
+
+/* Estilo para el día seleccionado y el día de hoy */
+.react-calendar__tile--now,
+.react-calendar__tile--active {
+  background-color: #e6f0ff;
+}
+
+/* Contenedor de la información de citas */
+.appointment-info {
+  background-color: #f0f0f0;
+  border-radius: 4px;
+  padding: 5px;
+  font-size: 0.8em;
+  text-align: center;
+  margin-top: auto; /* Empuja la info hacia abajo */
+}
+
+.appointment-info-wrapper {
+    cursor: pointer;
+}

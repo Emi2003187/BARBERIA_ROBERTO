@@ -1,0 +1,144 @@
+.detailsContainer {
+    padding: 10px;
+    min-width: 350px;
+}
+
+.loadingContainer, .errorContainer {
+    text-align: center;
+    padding: 20px;
+    font-weight: bold;
+    color: #666;
+}
+
+.errorContainer {
+    color: #e74c3c;
+}
+
+/* --- Cabecera --- */
+.headerProfile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.profileImageContainer {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #f0f2f5;
+    border: 3px solid #1B76FC;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.profileImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholderIcon {
+    width: 50%;
+    height: 50%;
+    color: #aaa;
+}
+
+.fullName {
+    margin: 5px 0;
+    color: #eebf63;
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+/* --- Badges (Etiquetas) --- */
+.badgesContainer {
+    display: flex;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: white;
+}
+
+/* Colores por Rol */
+.ADMIN { background-color: #eebf63; color: #333; } /* Dorado */
+.BARBERO { background-color: #1B76FC; } /* Azul */
+.CLIENTE { background-color: #2ecc71; } /* Verde */
+
+/* Colores por Estado */
+.active { background-color: #2ecc71; }
+.inactive { background-color: #e74c3c; }
+
+.divider {
+    border: 0;
+    height: 1px;
+    background: #e0e0e0;
+    margin: 20px 0;
+}
+
+/* --- Grid de Información --- */
+.infoGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Dos columnas */
+    gap: 20px;
+}
+
+.infoGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centra los elementos (label y p) horizontalmente */
+    text-align: center;  /* Asegura que el texto de varias líneas también se centre */
+    justify-content: flex-start; /* Mantiene el orden vertical */
+}
+
+.fullWidth {
+    grid-column: span 2; /* Ocupa todo el ancho */
+}
+
+.infoGroup label {
+    font-size: 0.85rem;
+    color: #a0c4ff;
+    font-weight: 600;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.infoGroup p {
+    margin: 0;
+    font-size: 1rem;
+    color: #ffffff;
+    font-weight: 500;
+    word-break: break-word; /* Evita que correos largos rompan el diseño */
+}
+
+/* --- Footer --- */
+.footerActions {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+}
+
+.closeButton {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+}
+
+.closeButton:hover {
+    background-color: #5a6268;
+}

@@ -1,0 +1,439 @@
+.main-content {
+  background-color: #FFF;
+}
+
+.create-appointment-content {
+  display: flex;
+  gap: 30px;
+  padding: 20px;
+  padding-top: 10px; 
+}
+
+/* --- Sección Izquierda --- */
+.left-section {
+  flex: 2;
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.item-selectors {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.selector-group {
+  flex: 1;
+}
+
+.selector-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.selector-group select {
+  width: 100%;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+/* --- Contenedor de la Tabla --- */
+.items-table-container {
+    width: 100%;
+    margin-top: 1rem;
+    margin-bottom: 2rem;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    overflow: hidden; /* Para que los bordes redondeados funcionen en la tabla */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    background-color: #fff;
+}
+
+/* --- La Tabla en sí --- */
+.items-table {
+    width: 100%;
+    border-collapse: collapse; /* Elimina espacios entre celdas */
+    font-size: 0.95rem;
+}
+
+/* --- Cabecera (Thead) --- */
+.items-table thead {
+    background-color: #f8f9fa; /* Gris muy claro */
+    border-bottom: 2px solid #e9ecef;
+}
+
+.items-table th {
+    padding: 12px 15px;
+    text-align: left;
+    font-weight: 600;
+    color: #495057; /* Gris oscuro */
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+/* --- Cuerpo (Tbody) --- */
+.items-table tbody tr {
+    border-bottom: 1px solid #e9ecef;
+    transition: background-color 0.2s ease;
+}
+
+.items-table tbody tr:last-child {
+    border-bottom: none; /* Quitar borde al último elemento */
+}
+
+.items-table tbody tr:hover {
+    background-color: #f1f7ff; /* Un azul muy sutil al pasar el mouse */
+}
+
+.items-table td {
+    padding: 12px 15px;
+    vertical-align: middle; /* Centrar contenido verticalmente */
+    color: #333;
+}
+
+/* Columna de Precio (negrita para resaltar) */
+.items-table td:nth-child(2) {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+/* --- Input de Cantidad --- */
+.items-table input[type="number"] {
+    width: 60px;
+    padding: 6px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+}
+
+.items-table input[type="number"]:focus {
+    outline: none;
+    border-color: #1B76FC;
+    box-shadow: 0 0 0 2px rgba(27, 118, 252, 0.1);
+}
+
+/* Input deshabilitado (para Servicios) */
+.items-table input[type="number"]:disabled {
+    background-color: #e9ecef;
+    color: #6c757d;
+    border-color: #dee2e6;
+    cursor: not-allowed;
+}
+
+/* --- Botón de Eliminar --- */
+.delete-button {
+    background-color: transparent;
+    color: #dc3545; /* Rojo alerta */
+    border: 1px solid #dc3545;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.delete-button:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Ajuste para móviles (responsive) */
+@media (max-width: 600px) {
+    .items-table th, 
+    .items-table td {
+        padding: 8px 5px;
+        font-size: 0.85rem;
+    }
+    
+    .delete-button {
+        padding: 4px 8px;
+        font-size: 0.8rem;
+    }
+}
+
+.duration-label {
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  color: #333;
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.form-group select, .form-group textarea {
+  width: 90%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1em;
+}
+
+/* --- Sección Derecha --- */
+.right-section {
+  flex: 1;
+  background-color: #f4f7fa;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.right-section h2 {
+  text-align: center;
+  margin-top: 0;
+}
+
+.right-section .react-calendar {
+  border: none;
+  width: 100%;
+}
+
+.time-header {
+  font-weight: bold;
+  text-align: center;
+  margin-top: 20px;
+}
+
+.time-slots-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.time-slot {
+  background-color: white;
+  border: 1px solid #0056e0;
+  color: #0056e0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.time-slot:hover {
+  background-color: #e6f0ff;
+}
+
+.time-slot.selected {
+  background-color: #0056e0;
+  color: white;
+  font-weight: bold;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.form-actions .button-primary,
+.form-actions .button-secondary {
+  flex: 1;
+  padding: 12px;
+}
+
+.agenda-content {
+  padding: 20px;
+  padding-top: 100px;
+  background-color: #f4f7fa;
+}
+
+.agenda-header {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.calendar-container {
+  max-width: 900px;
+  margin: auto;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* --- Estilos para personalizar react-calendar --- */
+
+/* --- Contenedor General del Calendario --- */
+/* Esta es la clase local que envuelve tu componente <Calendar> */
+.create-appointment-calendar {
+    width: 100%; /* O el ancho que necesites */
+    max-width: 380px; /* Un tamaño más compacto para el calendario */
+    margin: 20px auto; /* Para centrarlo si el contenedor es ancho */
+    font-family: 'Arial', sans-serif; /* O la fuente que uses en tu proyecto */
+}
+
+/* --- ESTILOS GLOBALES DEL CALENDARIO (React Calendar) --- */
+
+/* Fondo transparente para todo el calendario */
+.create-appointment-calendar :global(.react-calendar) {
+  width: 100%;
+    background: transparent; /* Fondo transparente como pediste */
+    border: none; /* Eliminar bordes por defecto */
+    border-radius: 15px; /* Bordes redondeados al contenedor del calendario */
+    padding: 10px; /* Espaciado interno */
+}
+
+/* Encabezado de Navegación (Octubre < >) */
+.create-appointment-calendar :global(.react-calendar__navigation) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    background-color: #052C72; /* Azul más claro para la barra de navegación */
+    border-radius: 10px; /* Bordes redondeados a la barra */
+    padding: 5px;
+}
+
+/* Botones de Navegación (< >) */
+.create-appointment-calendar :global(.react-calendar__navigation button) {
+    min-width: 44px; /* Asegura un buen tamaño de clic */
+    background: none;
+    border: none;
+    font-size: 1rem; /* Ajuste del tamaño de las flechas */
+    color: white; /* Color de las flechas */
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 50%; /* Hacer los botones de flecha redondos si se desea */
+    transition: background-color 0.2s;
+}
+
+.create-appointment-calendar :global(.react-calendar__navigation button:hover) {
+    background-color: rgba(255, 255, 255, 0.2); /* Efecto hover */
+}
+
+/* Título del Mes (OCTUBRE) */
+.create-appointment-calendar :global(.react-calendar__navigation__label) {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: white; /* Color del texto "OCTUBRE" */
+    pointer-events: none; /* Evitar que sea clickable el label, si es solo de visualización */
+}
+
+/* Días de la semana (D L M M J V S) */
+.create-appointment-calendar :global(.react-calendar__month-view__weekdays) {
+    text-align: center;
+    margin-bottom: 5px;
+    background-color: #052C72; /* Fondo azul para la fila de días de la semana */
+    border-radius: 8px; /* Bordes redondeados */
+    display: grid !important; /* Asegura que también use Grid */
+    grid-template-columns: repeat(7, 1fr) !important; /* ¡Asegura 7 columnas aquí también! */
+    gap: 5px; /* Mismo gap que los días del mes */
+    padding: 5px 0; /* Un poco de padding para que los nombres de los días no estén pegados */
+}
+
+.create-appointment-calendar :global(.react-calendar__month-view__weekdays__weekday) {
+    text-align: center; /* Centrar cada nombre de día */
+    padding: 5px 0;
+}
+
+.create-appointment-calendar :global(.react-calendar__month-view__weekdays abbr) {
+    text-decoration: none; /* Quitar el subrayado por defecto de abbr */
+    font-weight: bold;
+    color: white; /* Color de los nombres de los días */
+    font-size: 0.9em;
+}
+
+/* --- Estilos de las "Casillas" de los Días --- */
+
+/* Grid principal de días */
+.create-appointment-calendar :global(.react-calendar__month-view__days) {
+    display: grid !important;
+    grid-template-columns: repeat(7, 1fr) !important; /* 7 columnas */
+    gap: 5px; /* Espacio entre las casillas */
+    margin-top: 10px;
+}
+
+/* Estilo base para cada día (la "casilla" redonda) */
+.create-appointment-calendar :global(.react-calendar__tile) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%; /* Ocupa el 100% de la celda del grid */
+    height: auto; /* La altura se ajustará automáticamente */
+    aspect-ratio: 1 / 1; /* ¡MAGIA! Mantiene la proporción 1:1 (cuadrado) */
+    box-sizing: border-box;
+    line-height: 1; /* Centrar el texto verticalmente */
+    padding: 0;
+    font-size: 1.1em;
+    font-weight: bold;
+    border-radius: 50%; /* ¡Para que sean redondas! */
+    background-color: #052C72; /* Azul por defecto para días del mes */
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+    border: 2px solid transparent; /* Borde transparente por defecto */
+    margin: auto; /* Para asegurar que el círculo esté centrado en su celda de la cuadrícula */
+}
+
+/* Días que NO son del mes actual (grises) */
+.create-appointment-calendar :global(.react-calendar__month-view__days__day--neighboringMonth) {
+    background-color: #ccc; /* Gris para los días de meses vecinos */
+    color: #888;
+    cursor: not-allowed; /* Indicar que no son seleccionables */
+    pointer-events: none; /* Deshabilitar clics */
+    opacity: 0.8; /* Ligeramente más tenue */
+}
+
+/* Hover en días (no seleccionados y dentro del mes) */
+.create-appointment-calendar :global(.react-calendar__tile:not(.react-calendar__tile--active):hover) {
+    background-color: #7b9fe0; /* Azul más claro al pasar el ratón */
+    border-color: #aed6f1; /* Borde sutil al pasar el ratón */
+}
+
+/* Día seleccionado (verde) */
+.create-appointment-calendar :global(.react-calendar__tile--active) {
+    background-color: #3C981A; /* Verde brillante para el día seleccionado */
+    color: white;
+    border-color: #2e7d32; /* Borde más oscuro para el seleccionado */
+}
+
+/* Hoy (puedes añadir un estilo especial para hoy si no está seleccionado) */
+.create-appointment-calendar :global(.react-calendar__tile--now) {
+    background-color: #1B76FC; /* Azul más oscuro para hoy */
+    border-color: white;
+}
+.create-appointment-calendar :global(.react-calendar__tile--now:hover) {
+    background-color: #0d47a1;
+}
+/* Si hoy está seleccionado, el estilo de 'active' toma precedencia */
+.create-appointment-calendar :global(.react-calendar__tile--now.react-calendar__tile--active) {
+    background-color: #4CAF50; /* Sigue siendo verde si hoy es el día seleccionado */
+}
+
+/* Estilos para el texto de los días (ej. 1, 2, 3...) */
+.create-appointment-calendar :global(.react-calendar__month-view__days__day) {
+    /* Asegurar que el contenido del día esté centrado */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Contenedor de la información de citas */
+.appointment-info {
+  background-color: #f0f0f0;
+  border-radius: 4px;
+  padding: 5px;
+  font-size: 0.8em;
+  text-align: center;
+  margin-top: auto; /* Empuja la info hacia abajo */
+}
+
+.appointment-info-wrapper {
+    cursor: pointer;
+}

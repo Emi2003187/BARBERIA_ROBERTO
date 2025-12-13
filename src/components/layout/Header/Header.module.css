@@ -1,0 +1,197 @@
+/* --- Contenido de header.css --- */
+.header {
+background: #1B76FC;
+ color: #fff;
+ padding: 1.2rem 2rem 1.2rem 2rem;
+ display: flex;
+ align-items: center;
+ justify-content: flex-end;
+ height: 5%;
+    /* NOTA: He quitado 'margin-left: 0;' ya que el layout
+      (dónde se posiciona el Header) debe decidirlo el 
+      componente "Layout" padre, no el Header mismo.
+    */
+    position: relative; /* Añadido para que el menú de notificaciones sea 'absolute' relativo a él */
+}
+
+.header-right {
+ display: flex;
+ align-items: center;
+ gap: 1.2rem;
+}
+
+.header-bell {
+ position: relative;
+ font-size: 1.5rem;
+ cursor: pointer;
+}
+
+.header-badge {
+ position: absolute;
+ top: -8px;
+ right: -10px;
+ background: #ff3b3b;
+ color: #fff;
+ font-size: 0.8rem;
+ border-radius: 50%;
+ padding: 2px 6px;
+ font-weight: bold;
+}
+
+.header-user {
+ font-weight: 600;
+}
+
+.header-role {
+ font-size: 0.9rem;
+ color: #eebf63;
+ margin-left: -0.7rem;
+}
+
+.header-avatar {
+ width: 36px;
+ height: 36px;
+ background: #fff;
+ border-radius: 50%;
+ margin-left: 0.5rem;
+ border: 2px solid #eebf63;
+ display: inline-block;
+}
+
+
+/* --- Contenido de notifications.css --- */
+.notification-menu {
+ position: absolute;
+    /* Ajustado para posicionarse relativo al .header */
+ top: 100%; 
+ right: 2rem; /* Alineado con el padding del header */
+ width: 350px;
+ background: #fff;
+ border-radius: 20px;
+ box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+ z-index: 1000;
+ opacity: 0;
+ pointer-events: none;
+ transform: translateY(-10px) scaleY(0.9); /* Ajuste de animación */
+ transition: opacity 0.2s, transform 0.2s;
+ display: flex;
+ flex-direction: column;
+    color: #333; /* Color de texto para el menú */
+}
+
+.notification-menu.open {
+ opacity: 1;
+ pointer-events: auto;
+ transform: translateY(10px) scaleY(1); /* Distancia del header */
+}
+
+.notification-menu-arrow {
+ position: absolute;
+ top: -10px;
+ right: 20px; /* Ajustado para alinear con la campana */
+ width: 36px;
+ height: 18px;
+ background: transparent;
+}
+
+.notification-menu-arrow::after {
+ content: '';
+ position: absolute;
+ left: 50%;
+ top: 0;
+ transform: translateX(-50%);
+ border-width: 0 18px 18px 18px;
+ border-style: solid;
+ border-color: transparent transparent #fff transparent;
+}
+
+.notification-menu-tabs {
+ display: flex;
+ border-bottom: 2px solid #e0e0e0;
+ margin-bottom: 8px;
+}
+
+.notification-tab {
+ flex: 1;
+ text-align: center;
+ padding: 12px 0 8px 0;
+ font-weight: 600;
+ color: #1B76FC;
+ cursor: pointer;
+ border-bottom: 2px solid transparent;
+ transition: border 0.2s;
+}
+
+.notification-tab.active {
+ border-bottom: 2px solid #1B76FC;
+}
+
+.notification-list {
+ padding: 0 12px 12px 12px;
+ max-height: 320px;
+ overflow-y: auto;
+}
+
+.notification-item {
+ display: flex;
+ align-items: center;
+ background: #f7f7f7;
+ border-radius: 16px;
+ margin-bottom: 10px;
+ padding: 10px 12px;
+ box-shadow: 0 1px 4px rgba(27, 118, 252, 0.04);
+ position: relative;
+}
+
+.notification-title {
+ font-weight: 700;
+ color: #222;
+}
+
+.notification-desc {
+ font-size: 0.95em;
+ color: #888;
+}
+
+.notification-time {
+    margin-left: auto;
+    color: #888;
+    font-size: 0.95em;
+    font-weight: 600;
+    margin-right: 10px;
+    white-space: nowrap;
+}
+
+.notification-close {
+ background: #ff3b3b;
+ color: #fff;
+ border: none;
+ border-radius: 50%;
+ width: 30px; /* Reducido un poco */
+ height: 30px; /* Reducido un poco */
+ font-size: 1.2em;
+ font-weight: bold;
+ cursor: pointer;
+ transition: background 0.2s;
+    line-height: 1; /* Centrar la 'x' */
+    padding: 0;
+}
+
+.notification-close:hover {
+ background: #d32f2f;
+}
+
+.notification-empty-label {
+ color: #888;
+ text-align: center;
+ padding: 16px 0 8px 0;
+ font-size: 1rem;
+ font-style: italic;
+}
+
+@media (max-width: 500px) {
+ .notification-menu {
+  width: 98vw;
+  right: 1vw;
+ }
+}

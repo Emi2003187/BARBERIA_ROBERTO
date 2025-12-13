@@ -1,0 +1,44 @@
+.schedule-content {
+    padding: 20px;
+    padding-top: 5px;
+    background-color: #f4f7fa;
+}
+
+.schedule-header {
+    display: table;
+    text-align: left;
+    margin-bottom: 30px;
+    color: #333;
+}
+
+.schedule-header h1 {
+    margin-bottom: 10px;
+    font-size: 2em;
+}
+
+.schedule-header p {
+    max-width: 900px;
+    margin: 5px auto;
+    color: #666;
+}
+
+.schedule-grid {
+    display: grid;
+    /* Crea una cuadrícula de 4 columnas en pantallas grandes */
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px; /* Espacio entre las tarjetas */
+}
+
+/* --- Media Query para hacerla responsiva --- */
+/* En pantallas más pequeñas, las tarjetas se apilarán */
+@media (max-width: 1200px) {
+    .schedule-grid {
+        grid-template-columns: repeat(2, 1fr); /* 2 columnas */
+    }
+}
+
+@media (max-width: 768px) {
+    .schedule-grid {
+        grid-template-columns: 1fr; /* 1 columna */
+    }
+}
