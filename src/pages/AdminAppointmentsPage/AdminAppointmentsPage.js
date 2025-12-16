@@ -1,92 +1,135 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../components/common/Modal/Modal';
-import AppointmentForm from '../../components/layout/AppointmentForm/AppointmentForm';
 import AppointmentDetailsAdminModal from '../../components/layout/AppointmentDetailsAdminModal/AppointmentDetailsAdminModal';
+import { appointmentService } from '../../services/appointmentService';
 import styles from './AdminAppointmentsPage.module.css';
 
 import { ReactComponent as EditIcon } from '../../assets/icons/file-edit.svg';
 import { ReactComponent as DeleteIcon } from '../../assets/icons/trash-xmark.svg';
 import { ReactComponent as ViewDetailsIcon } from '../../assets/icons/attention-detail.svg';
-
-// Datos de muestra para la vista de admin
-const sampleAppointments = [
-  { 
-    id: 'c1', 
-    date: '2025-08-19', // Usamos formato ISO para pasar al modal
-    services: 'Corte con fade (30 mins), Cera para peinar Calaverita Studio(x2)', 
-    client: 'mauris',
-    barber: 'José Martínez', 
-    time: '12:30 PM', 
-  },
-  { 
-    id: 'c2', 
-    date: '2025-10-03',
-    services: 'Retoque general (30 mins)', 
-    client: 'pollitomx',
-    barber: 'Dorito', 
-    time: '3:00 PM', 
-  },
-  { 
-    id: 'c3', 
-    date: '2025-10-15',
-    services: 'Corte aesthetic supremo (60 mins)', 
-    client: 'eduardo23',
-    barber: 'Juan Pérez', 
-    time: '5:30 PM', 
-  },
-];
+import { ReactComponent as CheckIcon } from '../../assets/icons/check.svg';
 
 const AdminAppointmentsPage = () => {
-  const navigate = useNavigate(); // Inicializamos useNavigate
-  // Estado para el modal de Crear/Editar
-  const [editingAppointment, setEditingAppointment] = useState(null);
+  const navigate = useNavigate();
   
-  // Estado para el modal de 'Ver Detalles'
+  // Estados de datos
+  const [appointments, setAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Estados del modal de detalles
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-  const [selectedAppointmentIdForDetails, setSelectedAppointmentIdForDetails] = useState(null); // ID de la cita para el modal de detalles
+  const [selectedAppointmentId, setSelectedAppointmentId] = useState(null);
 
-  const handleOpenCreateModal = () => setEditingAppointment({});
-  const handleOpenEditModal = (appointment) => setEditingAppointment(appointment);
-  const handleCloseEditModal = () => setEditingAppointment(null);
+  // Carga de citas
+  const fetchAppointments = async () => {
+    try {
+      setLoading(true);
+      const data = await appointmentService.getAllAppointments();
 
-  // Funciones para el modal de 'Ver Detalles'
-  const handleOpenDetailsModal = (appointmentId) => {
-    setSelectedAppointmentIdForDetails(appointmentId);
+      if (data.length > 0) {
+          console.group("🔍 DIAGNÓSTICO DE CITA");
+          console.log("Objeto crudo:", data[0]);
+          console.log("¿Qué es cliente?", data[0].cliente);
+          console.log("¿Qué es barbero?", data[0].barbero);
+          console.groupEnd();
+      }
+      
+      // Filtramos solo las activas (Pendientes y Confirmadas)
+      const activeAppointments = data.filter(appt => 
+          appt.estado === 'PENDIENTE' || appt.estado === 'CONFIRMADA'
+      );
+      
+      // Ordenamos por fecha (más próximas primero)
+      activeAppointments.sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora));
+
+      setAppointments(activeAppointments);
+    } catch (err) {
+      console.error("Error cargando citas:", err);
+      setError("No se pudieron cargar las citas.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAppointments();
+  }, []);
+
+  // Acciones
+
+  // Ver Detalles
+  const handleOpenDetailsModal = (id) => {
+    setSelectedAppointmentId(id);
     setIsDetailsModalOpen(true);
   };
-  const handleCloseDetailsModal = () => setIsDetailsModalOpen(false);
 
-  // Función para manejar la acción de 'Editar' desde el modal de detalles
-  const handleEditFromDetailsModal = (appointmentData) => {
-    setIsDetailsModalOpen(false); // Cierra el modal de detalles
-    setEditingAppointment(appointmentData); // Abre el modal de edición con los datos
+  // Editar (Navegación)
+  const handleEdit = (id) => {
+    // Redirigimos a la pantalla de edición (similar a EditAppointmentPage)
+    navigate(`/admin/citas/editar/${id}`);
   };
-  
-  // Formateador de fecha simple para mostrar en la tabla
-  const formatDateForDisplay = (isoDate) => {
-    // Asegura que 'isoDate' sea una fecha válida antes de intentar formatear
-    if (!isoDate) return '';
-    const parts = isoDate.split('-');
-    if (parts.length === 3) {
-      return `${parts[2]}/${parts[1]}/${parts[0]}`; // Convierte YYYY-MM-DD a DD/MM/YYYY
+
+  // Cancelar Cita
+  const handleCancel = async (id) => {
+    if (window.confirm("¿Estás seguro de cancelar esta cita?")) {
+        try {
+            await appointmentService.updateAppointmentStatus(id, 'CANCELADA');
+            // Recargamos la lista para que desaparezca
+            setAppointments(prev => prev.filter(appt => appt.id !== id));
+            alert("Cita cancelada correctamente.");
+        } catch (err) {
+            alert("Error al cancelar: " + err.message);
+        }
     }
-    return isoDate; // Devuelve original si no es formato esperado
   };
+
+  // Confirmar Cita (Opcional, útil para admin)
+  const handleConfirm = async (id) => {
+      try {
+          await appointmentService.updateAppointmentStatus(id, 'CONFIRMADA');
+          // Actualizamos localmente el estado a CONFIRMADA para ver el cambio de color/badge
+          setAppointments(prev => prev.map(appt => 
+              appt.id === id ? { ...appt, estado: 'CONFIRMADA' } : appt
+          ));
+      } catch (err) {
+          alert("Error al confirmar: " + err.message);
+      }
+  };
+
+  // Helpers visuales
+  const formatDate = (isoString) => {
+      if (!isoString) return '-';
+      return new Date(isoString).toLocaleDateString('es-MX', {
+          day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+  };
+
+  const formatTime = (isoString) => {
+      if (!isoString) return '-';
+      return new Date(isoString).toLocaleTimeString('es-MX', {
+          hour: '2-digit', minute: '2-digit', hour12: true
+      });
+  };
+
+  if (loading) return <div className={styles['page-container']}><p className={styles.loading}>Cargando citas...</p></div>;
+  if (error) return <div className={styles['page-container']}><p className={styles.error}>{error}</p></div>;
 
   return (
     <div className={styles['page-container']}>
       <main className={styles['admin-appointments-content']}>
         <header className={styles['page-header']}>
           <h1>Manejo de Citas - Admin</h1>
-          <p>Aquí se muestran las citas que están pendientes.</p>
-          {/* Contenedor para los botones */}
+          <p>Mostrando citas Pendientes y Confirmadas.</p>
+          
           <div className={styles['header-buttons-container']}>
-            {/*<button className='add-button' onClick={handleOpenCreateModal}>
-              Programar Cita
-            </button>*/}
-            <button className={styles['add-button']} onClick={() => navigate('/admin/crear-cita')}>Crear Cita</button>
-            <button className={styles['add-button']} onClick={() => navigate('/admin/citas/historial')}>Historial</button>
+            <button className={styles['add-button']} onClick={() => navigate('/admin/crear-cita')}>
+                + Nueva Cita
+            </button>
+            <button className={styles['add-button']} onClick={() => navigate('/admin/citas/historial')}>
+                Ver Historial
+            </button>
           </div>
         </header>
 
@@ -95,49 +138,98 @@ const AdminAppointmentsPage = () => {
             <thead>
               <tr>
                 <th>Fecha</th>
-                <th>Servicio(s)</th>
+                <th>Hora</th>
                 <th>Cliente</th>
                 <th>Barbero</th>
-                <th>Hora</th>
+                <th>Servicio</th>
+                <th>Estado</th>
                 <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {sampleAppointments.map((app) => (
-                <tr key={app.id}>
-                  <td>{formatDateForDisplay(app.date)}</td>
-                  <td>{app.services}</td>
-                  <td>{app.client}</td>
-                  <td>{app.barber}</td>
-                  <td>{app.time}</td>
-                  <td>
-                    <div className={styles['actions-cell']}>
-                      <ViewDetailsIcon className={styles['action-icon']} onClick={() => handleOpenDetailsModal(app.id)} />
-                      <EditIcon className={styles['action-icon']} onClick={() => handleOpenEditModal(app)} />
-                      <DeleteIcon className={styles['action-icon']} />
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {appointments.length === 0 ? (
+                  <tr>
+                      <td colSpan="7" style={{textAlign: 'center', padding: '20px'}}>No hay citas pendientes.</td>
+                  </tr>
+              ) : (
+                  appointments.map((appt) => (
+                    <tr key={appt.id}>
+                      <td>{formatDate(appt.fecha_hora)}</td>
+                      <td>{formatTime(appt.fecha_hora)}</td>
+                      
+                      {/* CLIENTE: Acceso directo (Corregido) */}
+                      <td>
+                          {appt.cliente 
+                              ? `${appt.cliente.nombres} ${appt.cliente.apellidos}`
+                              : 'Cliente desconocido'}
+                          <br/>
+                          {/* Usamos optional chaining por seguridad */}
+                          <small style={{color: 'b4b2b7'}}>@{appt.cliente?.username}</small>
+                      </td>
+
+                      {/* BARBERO: Acceso directo (Corregido) */}
+                      <td>
+                          {appt.barbero 
+                              ? `${appt.barbero.nombres} ${appt.barbero.apellidos}` 
+                              : 'Sin asignar'}
+                      </td>
+
+                      <td>{appt.servicio?.nombre}</td>
+                      
+                      <td>
+                          <span className={`${styles.badge} ${styles[appt.estado]}`}>
+                              {appt.estado}
+                          </span>
+                      </td>
+
+                      <td>
+                        <div className={styles['actions-cell']}>
+                          
+                          {/* Acciones (Se mantienen igual) */}
+                          {/*appt.estado === 'PENDIENTE' && (
+                              <CheckIcon 
+                                className={`${styles['action-icon']} ${styles['confirm-icon']}`}
+                                onClick={() => handleConfirm(appt.id)}
+                                title="Confirmar Cita"
+                              />
+                          )*/}
+
+                          <ViewDetailsIcon 
+                            className={styles['action-icon']} 
+                            onClick={() => handleOpenDetailsModal(appt.id)} 
+                            title="Ver Detalles"
+                          />
+                          
+                          <EditIcon 
+                            className={styles['action-icon']} 
+                            onClick={() => handleEdit(appt.id)} 
+                            title="Editar / Reprogramar"
+                          />
+                          
+                          <DeleteIcon 
+                            className={`${styles['action-icon']} ${styles['delete-icon']}`} 
+                            onClick={() => handleCancel(appt.id)} 
+                            title="Cancelar Cita"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+              )}
             </tbody>
           </table>
         </div>
       </main>
 
-      {/* Modal para Crear/Editar Cita (reutilizado) */}
-      <Modal isOpen={editingAppointment !== null} onClose={handleCloseEditModal}>
-        <AppointmentForm 
-          onClose={handleCloseEditModal}
-          initialData={editingAppointment}
-        />
-      </Modal>
-
-      {/* Modal para ver Detalles de la Cita (administrador) */}
-      <Modal isOpen={isDetailsModalOpen} onClose={handleCloseDetailsModal}>
+      {/* Modal de Detalles */}
+      <Modal isOpen={isDetailsModalOpen} onClose={() => setIsDetailsModalOpen(false)}>
         <AppointmentDetailsAdminModal 
-          selectedAppointmentId={selectedAppointmentIdForDetails} // Pasamos el ID de la cita
-          onClose={handleCloseDetailsModal}
-          onEdit={handleEditFromDetailsModal} // Pasamos la función para 'Editar'
+          selectedAppointmentId={selectedAppointmentId}
+          onClose={() => setIsDetailsModalOpen(false)}
+          onEdit={() => {
+              setIsDetailsModalOpen(false);
+              handleEdit(selectedAppointmentId);
+          }}
         />
       </Modal>
     </div>

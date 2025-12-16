@@ -85,6 +85,7 @@
 
 .action-icon:hover {
     fill: #7b7c7e;
+    transform: scale(1.1);
 }
 
 .page-header p {
@@ -113,4 +114,26 @@
 
 .button-secondary:hover {
   background-color: #5a6268;
+}
+
+/* ESTILOS DE BADGES (ESTADOS) */
+.badge {
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    display: inline-block;
+}
+
+/* Colores según estado */
+.COMPLETADA {
+    background-color: #d1e7dd;
+    color: #0f5132; /* Verde oscuro */
+}
+
+.CANCELADA {
+    background-color: #f8d7da;
+    color: #842029; /* Rojo oscuro */
+    text-decoration: line-through; /* Opcional: tachado para énfasis */
 }

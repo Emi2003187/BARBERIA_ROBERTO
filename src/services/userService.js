@@ -10,13 +10,20 @@ export const userService = {
      * @returns {Promise<Array>} Un array de objetos de usuario.
      */
     getAllUsers: () => {
-        /*return apiService.get('/usuarios/?format=json');*/
+        return apiService.get('/usuarios/');
+    },
+
+    // Obtiene la lista completa de todos los perfiles de cliente.
+    getAllUserProfiles: () => {
         return apiService.get('/perfiles-clientes/');
     },
 
-    getUserById: (profileId) => {
-        // Obtiene el perfil (que CONTIENE al usuario) por el ID de perfil
-        return apiService.get(`/perfiles-clientes/${profileId}/`);
+    getUserById: (userId) => {
+        return apiService.get(`/usuarios/${userId}/`);
+    },
+
+    getProfileByUserId: (userId) => {
+        return apiService.get(`/perfiles-clientes/?usuario=${userId}`);
     },
 
     // Actualiza el recurso de Usuario (username, rol, password, correo)
@@ -71,5 +78,22 @@ export const userService = {
      */
     updateBarberProfile: (profileId, data) => {
         return apiService.patch(`/perfiles-barberos/${profileId}/`, data);
+    },
+
+    // GESTIÓN DE CÓDIGOS DE REGISTRO
+
+    /**
+     * Obtiene la lista de todos los códigos generados.
+     */
+    getAllRegistrationCodes: () => {
+        return apiService.get('/codigos-registro/');
+    },
+
+    /**
+     * Genera un nuevo código aleatorio.
+     * Petición POST vacía.
+     */
+    generateRegistrationCode: () => {
+        return apiService.post('/codigos/generar/', {});
     }
 };

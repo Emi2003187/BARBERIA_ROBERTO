@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
+import { useNavigate } from 'react-router-dom';
 import { userService } from '../../services/userService';
 import { appointmentService } from '../../services/appointmentService';
 import { catalogService } from '../../services/catalogService';
@@ -12,7 +13,34 @@ const formatDateForApi = (date) => {
     return date.toISOString().split('T')[0];
 };
 
+// Helper para detectar colisiones de horarios
+const isSlotFree = (slotTime, serviceDuration, dayAppointments) => {
+    // Convertir hora del slot a minutos (ej. "14:00" -> 840)
+    const [h, m] = slotTime.split(':').map(Number);
+    const newStart = h * 60 + m;
+    const newEnd = newStart + serviceDuration;
+
+    for (let appt of dayAppointments) {
+        if (appt.estado === 'CANCELADA') continue;
+
+        const apptDate = new Date(appt.fecha_hora);
+        // Usamos hora local del navegador
+        const apptStart = apptDate.getHours() * 60 + apptDate.getMinutes();
+        
+        // Si el servicio de la cita guardada no trae duración, asumimos 30 min por seguridad
+        const duration = appt.servicio?.duracion_minutos || 30; 
+        const apptEnd = apptStart + duration;
+
+        // Fórmula de Colisión: (InicioA < FinB) Y (FinA > InicioB)
+        if (newStart < apptEnd && newEnd > apptStart) {
+            return false; // ¡Choca!
+        }
+    }
+    return true; // Libre
+};
+
 const StaffCreateAppointmentPage = () => {
+    const navigate = useNavigate();
   
   // Estados de datos para el catálogo
   const [services, setServices] = useState([]);
@@ -33,6 +61,40 @@ const StaffCreateAppointmentPage = () => {
   const [loadingCatalogs, setLoadingCatalogs] = useState(true);
   const [loadingTimes, setLoadingTimes] = useState(false);
 
+    // Carga inicial de catálogos (servicios, productos, barberos y clientes)
+    useEffect(() => {
+        const loadData = async () => {
+            try {
+                console.debug('StaffCreateAppointmentPage: fetching catalogs...');
+                const [srv, prod, barbs, clientProfiles] = await Promise.all([
+                    appointmentService.getAllServices(),
+                    catalogService.getAllProducts(),
+                    appointmentService.getAllBarbers(),
+                    userService.getAllUserProfiles(),
+                ]);
+
+                console.debug('StaffCreateAppointmentPage: catalogs fetched', {
+                    services: Array.isArray(srv) ? srv.length : srv,
+                    products: Array.isArray(prod) ? prod.length : prod,
+                    barbers: Array.isArray(barbs) ? barbs.length : barbs,
+                    clients: Array.isArray(clientProfiles) ? clientProfiles.length : clientProfiles,
+                });
+
+                setServices(srv || []);
+                setProducts(prod || []);
+                setBarbers(barbs || []);
+                setClients(clientProfiles || []);
+            } catch (error) {
+                console.error('StaffCreateAppointmentPage: error cargando catálogos (staff):', error);
+            } finally {
+                console.debug('StaffCreateAppointmentPage: loadData complete; setting loadingCatalogs=false');
+                setLoadingCatalogs(false);
+            }
+        };
+
+        loadData();
+    }, []);
+
   // Estados de clientes
   const [clients, setClients] = useState([]); // Lista de clientes
   const [selectedClientId, setSelectedClientId] = useState(''); // ID seleccionado
@@ -47,28 +109,65 @@ const StaffCreateAppointmentPage = () => {
     }));
   }, [clients]);
 
-  // Carga inicial de catálogos
+  // Carga horarios disponibles con filtro de colisiones
   useEffect(() => {
-    const loadData = async () => {
-        try {
-            const [srv, prod, barbs, clientsData] = await Promise.all([
-                appointmentService.getAllServices(),
-                catalogService.getAllProducts(),
-                appointmentService.getAllBarbers(),
-                userService.getAllUsers()
-            ]);
-            setServices(srv);
-            setProducts(prod);
-            setBarbers(barbs);
-            setClients(clientsData);
-        } catch (error) {
-            console.error("Error cargando catálogos", error);
-        } finally {
-            setLoadingCatalogs(false);
-        }
-    };
-    loadData();
-  }, []);
+    
+      const fetchAvailability = async () => {
+          // Necesitamos Servicio, Barbero y Fecha para calcular
+          if (!selectedBarberId || !selectedDate || !selectedService) return;
+          
+          setLoadingTimes(true);
+          setAvailableTimes([]); 
+          
+          try {
+              // Traducción de ID
+              const barberProfile = barbers.find(b => b.id === parseInt(selectedBarberId));
+              if (!barberProfile) return;
+              const barberUserId = barberProfile.usuario.id;
+
+              const dateStr = formatDateForApi(selectedDate);
+
+              // Carga paralela
+              const [potentialSlots, allAppointments] = await Promise.all([
+                  appointmentService.getAvailability(selectedBarberId, dateStr), // Usa ID Perfil
+                  appointmentService.getAppointmentsByBarber(barberUserId)       // Usa ID Usuario
+              ]);
+
+              // Fallback si no hay horarios base
+              let baseSlots = potentialSlots;
+              if (!baseSlots || baseSlots.length === 0) {
+                   baseSlots = ['Sin disponibilidad'];
+              }
+
+              // Filtrar citas del día
+              const dayAppointments = allAppointments.filter(appt => {
+                  const apptDate = new Date(appt.fecha_hora);
+                  const selected = new Date(selectedDate);
+                  
+                  // Comparación estricta de Año, Mes y Día local
+                  return apptDate.getFullYear() === selected.getFullYear() &&
+                         apptDate.getMonth() === selected.getMonth() &&
+                         apptDate.getDate() === selected.getDate();
+              });
+
+              // Filtrar colisiones
+              const finalSlots = baseSlots.filter(slot => {
+                  return isSlotFree(slot, selectedService.duracion_minutos, dayAppointments);
+              });
+
+              setAvailableTimes(finalSlots);
+
+          } catch (error) {
+              console.error("Error calculando disponibilidad", error);
+              // En caso de error crítico, al menos mostramos lista vacía para no romper la UI
+              setAvailableTimes([]);
+          } finally {
+              setLoadingTimes(false);
+          }
+      };
+
+      fetchAvailability();
+  }, [selectedBarberId, selectedDate, selectedService, barbers]); // Agregamos 'barbers' a dependencias
 
   // Manejo de selección de servicio (solo 1 servicio)
   const handleServiceChange = (e) => {
@@ -114,7 +213,7 @@ const StaffCreateAppointmentPage = () => {
               // Si el endpoint no existe aún, usamos datos falsos para probar el UI
               if (!times || times.length === 0) {
                   // Simulación temporal
-                  setAvailableTimes(['10:00', '11:00', '16:00']); 
+                  setAvailableTimes(['Sin disponibilidad']); 
               } else {
                   setAvailableTimes(times);
               }
@@ -135,6 +234,17 @@ const StaffCreateAppointmentPage = () => {
           alert("Por favor selecciona un cliente para la cita.");
           return;
       }
+
+      // Buscamos el perfil completo del barbero seleccionado
+      const barberProfile = barbers.find(b => b.id === parseInt(selectedBarberId));
+      
+      if (!barberProfile) {
+          alert("Error: No se ha identificado al barbero.");
+          return;
+      }
+
+      // Extraemos el ID REAL del usuario para la cita
+      const realBarberUserId = barberProfile.usuario.id;
       
       // Construir fecha ISO: "2025-11-28T17:00:00"
       // Combinamos la fecha seleccionada con la hora seleccionada
@@ -143,26 +253,29 @@ const StaffCreateAppointmentPage = () => {
 
       const payload = {
           cliente_id: selectedClientId,
-          barbero_id: selectedBarberId,
+          barbero_id: realBarberUserId,
           servicio_id: selectedService.id,
           base_corte_id: null,
           fecha_hora: dateTimeIso,
           estado: 'PENDIENTE',
           es_corte_personalizado: false,
           notas_cliente: comments,
-          notas_barbero: ""
+          notas_barbero: "Cita creada por staff administrativo.",
       };
 
       try {
           await appointmentService.createAppointment(payload);
           alert("¡Cita agendada exitosamente para el cliente!");
-          // Redirigir al dashboard o limpiar formulario
+          navigate('/admin/citas')
       } catch (error) {
           alert("Error al agendar: " + error.message);
       }
   };
 
-  if (loadingCatalogs) return <div>Cargando servicios...</div>;
+    if (loadingCatalogs) {
+        console.debug('StaffCreateAppointmentPage: still loading catalogs (rendering loading placeholder)');
+        return <div>Cargando servicios...</div>;
+    }
 
     const customSelectStyles = {
         control: (provided, state) => ({
@@ -315,7 +428,7 @@ const StaffCreateAppointmentPage = () => {
                     <option value="">-- Seleccione un barbero --</option>
                     {barbers.map(b => (
                         <option key={b.id} value={b.id}>
-                            {b.nombres} {b.apellidos}
+                            {b.usuario.nombres} {b.usuario.apellidos}
                         </option>
                     ))}
                 </select>

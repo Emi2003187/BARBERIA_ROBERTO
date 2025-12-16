@@ -47,7 +47,7 @@ const ClientHeader = ({
           <Link to="/clientes" className={styles.active}>Inicio</Link>
           <Link to="/client/servicios">Servicios</Link>
           <Link to="/client/productos">Productos</Link>
-          <Link to="/membresias">Membresías</Link>
+          <Link to="/clientes/membresias">Membresías</Link>
         </nav>
         
         <div className={styles['header-actions']}>

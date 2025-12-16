@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Calendar from 'react-calendar';
+
 import 'react-calendar/dist/Calendar.css';
 import { appointmentService } from '../../services/appointmentService';
 import styles from '../CreateAppointmentPage/CreateAppointmentPage.module.css'; 
@@ -36,9 +37,49 @@ const extractTimeFromISO = (isoString) => {
     return date.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
 };
 
+// Helper de colisiones de horarios
+const isSlotFree = (slotTime, serviceDuration, dayAppointments) => {
+    // Minutos de la ranura candidata
+    const [h, m] = slotTime.split(':').map(Number);
+    const newStart = h * 60 + m;
+    const newEnd = newStart + serviceDuration;
+
+    for (let appt of dayAppointments) {
+        if (appt.estado === 'CANCELADA') continue;
+
+        const apptDate = new Date(appt.fecha_hora);
+        
+        // Corrección de hora local
+        const apptStart = apptDate.getHours() * 60 + apptDate.getMinutes();
+        
+        const duration = appt.servicio?.duracion_minutos || 30;
+        const apptEnd = apptStart + duration;
+
+        // Lógica de Colisión: (InicioA < FinB) Y (FinA > InicioB)
+        if (newStart < apptEnd && newEnd > apptStart) {
+            return false; // Choca
+        }
+    }
+    return true; // Libre
+};
+
 const EditAppointmentPage = () => {
   const { id } = useParams(); // Obtenemos el ID de la cita de la URL
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const isAdminView = location.pathname.includes('/admin');
+  const isBarberView = location.pathname.includes('/barberos');
+
+  const handleRedirect = () => {
+        if (isAdminView) {
+            navigate('/admin/citas');
+        } else if (isBarberView) {
+            navigate('/barberos/citas');
+        } else {
+            navigate('/clientes/mis-citas');
+        }
+    };
 
   // Estados de datos
   const [services, setServices] = useState([]);
@@ -121,36 +162,70 @@ const EditAppointmentPage = () => {
       setAvailableTimes([]); 
   };
 
-  // Cargar horarios disponibles
+  // Cargar horarios disponibles y filtrar ocupados
   useEffect(() => {
       const fetchAvailability = async () => {
-          if (!selectedBarberId || !selectedDate) return;
+          // Necesitamos Barbero, Fecha y Servicio (para la duración) para calcular
+          if (!selectedBarberId || !selectedDate || !selectedService) return;
           
           setLoadingTimes(true);
-          // Nota: No borramos availableTimes inmediatamente para evitar parpadeos si ya teníamos uno seleccionado
+          // Nota: No borramos availableTimes inmediatamente para evitar parpadeos visuales
           
           try {
+              // Traducción de ID
+              const selectedProfile = barbers.find(b => b.id === parseInt(selectedBarberId));
+              if (!selectedProfile) return;
+              const barberUserId = selectedProfile.usuario.id;
+
               const dateStr = formatDateForApi(selectedDate);
-              const times = await appointmentService.getAvailability(selectedBarberId, dateStr);
+
+              // Carga paralela
+              const [potentialSlots, allAppointments] = await Promise.all([
+                  appointmentService.getAvailability(selectedBarberId, dateStr),
+                  appointmentService.getAppointmentsByBarber(barberUserId)
+              ]);
+
+              // Fallback si no hay horarios base
+              let baseSlots = potentialSlots;
+              if (!baseSlots || baseSlots.length === 0) {
+                 baseSlots = ['Sin disponibilidad'];
+              }
+
+              // Filtrar citas del día seleccionado
+              const dayAppointments = allAppointments.filter(appt => {
+                  const apptDate = new Date(appt.fecha_hora);
+                  const selected = new Date(selectedDate);
+                  return apptDate.getFullYear() === selected.getFullYear() &&
+                         apptDate.getMonth() === selected.getMonth() &&
+                         apptDate.getDate() === selected.getDate();
+              });
+
+              // Excluir la cita actual de la edición
+              // Si estamos reprogramando para el mismo día, ignoramos la cita que estamos editando (id)
+              // para que no choque consigo misma.
+              const otherAppointments = dayAppointments.filter(appt => appt.id !== parseInt(id));
+
+              // Filtrar colisiones
+              const finalSlots = baseSlots.filter(slot => {
+                  return isSlotFree(slot, selectedService.duracion_minutos, otherAppointments);
+              });
               
-              // Simulación si no hay endpoint
-              const timeList = (times && times.length > 0) ? times : ['10:00', '11:00', '12:00', '16:00', '17:00'];
-              
-              setAvailableTimes(timeList);
+              setAvailableTimes(finalSlots);
 
           } catch (error) {
-              console.error(error);
+              console.error("Error calculando disponibilidad", error);
+              setAvailableTimes([]);
           } finally {
               setLoadingTimes(false);
           }
       };
 
-      // Solo ejecutamos esto si ya terminamos la carga inicial (loading === false)
-      // para no sobreescribir la hora pre-cargada innecesariamente
+      // Ejecutar solo si no estamos en carga inicial
       if (!loading) {
           fetchAvailability();
       }
-  }, [selectedBarberId, selectedDate, loading]);
+      
+  }, [selectedBarberId, selectedDate, selectedService, barbers, loading, id]); // Agregamos 'id' y 'selectedService'
 
 
   // Enviar actualización PATCH
@@ -183,7 +258,7 @@ const EditAppointmentPage = () => {
       try {
           await appointmentService.updateAppointment(id, payload);
           alert("Cita actualizada correctamente.");
-          navigate('/clientes/mis-citas');
+          handleRedirect();
       } catch (error) {
           alert("Error al actualizar: " + error.message);
       }
@@ -275,7 +350,7 @@ const EditAppointmentPage = () => {
                 <button className={styles['button-primary']} onClick={handleSubmit}>
                     Guardar Cambios
                 </button>
-                <button className={styles['button-secondary']} onClick={() => navigate('/clientes/mis-citas')}>
+                <button className={styles['button-secondary']} onClick={() => handleRedirect()}>
                     Cancelar
                 </button>
             </div>

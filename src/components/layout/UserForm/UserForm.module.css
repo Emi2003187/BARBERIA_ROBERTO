@@ -17,7 +17,7 @@
 }
 
 .form-group {
-  flex: 1; /* Ocupa el espacio disponible */
+  flex: 1;
 }
 
 .form-group label, .form-group-checkbox label {
@@ -285,19 +285,57 @@
   background-color: #5a6268;
 }
 
-.password-toggle-icon {
-    position: absolute;
-    right: 300px;
-    top: 183px;
-    cursor: pointer;
-    color: #888;
-    font-size: 1rem;
-    background: none;
-    border: none;
-    padding: 0;
-    z-index: 10;
+.inputWrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column; /* Label on top, input below */
+    gap: 6px;
+    flex: 1;
+    align-items: flex-start;
 }
 
-.password-toggle-icon:hover {
+.inputWrapper label {
+  display: block;
+  text-align: left;
+  margin-bottom: -6px;
+  font-weight: bold;
+  color: #FFFF;
+}
+
+.inputField {
+    width: 100%; /* Fill available width to match other fields */
+    padding: 10px;
+    padding-right: 45px; /* space for the icon */
+    box-sizing: border-box;
+    font-size: 1em;
+    background-color: #FFFF;
+    border: none;
+    border-bottom: 2px solid #5c85d6;
+    color: black;
+}
+
+.iconButton {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    padding: 0;
+    z-index: 2;
+}
+
+.inputFieldWrapper {
+  position: relative; /* so .iconButton can position relative to the input */
+  width: 100%;
+}
+
+.iconButton:hover {
     color: #1B76FC;
 }

@@ -5,15 +5,20 @@
 
 .page-header {
     display: flex;
-    flex-direction: column;   /* 👈 Cambia la dirección a vertical */
-    align-items: flex-start; /* 👈 Alinea los elementos a la izquierda */
-    gap: 5px;                 /* ✨ Añade un espacio entre el título y el botón */
+    flex-direction: column;   
+    align-items: flex-start; 
+    gap: 5px;
     margin-bottom: 25px;
 }
 
 .page-header h1 {
     margin-bottom: 10px;
     color: #333;
+}
+
+.header-actions {
+    display: flex;
+    gap: 15px; /* Espacio entre los botones */
 }
 
 .add-button {

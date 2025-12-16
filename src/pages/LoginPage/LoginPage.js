@@ -66,10 +66,13 @@ const LoginPage = () => {
               />
             </div>
 
-            <div className={styles['form-group']}>
+            <div className={styles['form-group']} style={{marginBottom: '8px'}}>
               <label htmlFor="password">Contraseña</label>
+            </div>
+            <div className={styles['inputWrapper']}>
               <input 
-                type={showPassword ? "text" : "password"} 
+                type={showPassword ? "text" : "password"}
+                className={styles['inputField']}
                 id="password" 
                 placeholder="Escriba su contraseña..."
                 value={password} 
@@ -77,7 +80,7 @@ const LoginPage = () => {
                 style={{ paddingRight: '10px' }}
               />
               <span 
-                className={styles['password-toggle-icon']}
+                className={styles['iconButton']}
                 onClick={togglePasswordVisibility}
               >
                 <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>

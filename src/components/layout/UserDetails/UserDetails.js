@@ -4,31 +4,67 @@ import styles from './UserDetails.module.css';
 import { ReactComponent as PhotoIcon } from '../../../assets/icons/photo-icon.svg';
 
 const UserDetails = ({ userId, onClose }) => {
-    const [user, setUser] = useState(null);
+    // 'displayUser' contendrá la mezcla de datos del Usuario y del Perfil
+    const [displayUser, setDisplayUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        if (userId) {
-            setLoading(true);
-            userService.getUserById(userId)
-                .then(data => {
-                    setUser(data);
-                    setLoading(false);
-                })
-                .catch(err => {
-                    console.error("Error al cargar detalles:", err);
-                    setError("No se pudo cargar la información del usuario.");
-                    setLoading(false);
-                });
-        }
+        const loadFullUserData = async () => {
+            if (!userId) return;
+
+            try {
+                setLoading(true);
+                setError(null);
+
+                // Obtener datos de la cuenta
+                const userData = await userService.getUserById(userId);
+                
+                // Preparamos el objeto base (Estructura plana del endpoint /usuarios/)
+                let finalData = { ...userData };
+
+                // Intentamos buscar sus datos extendidos (Perfil)
+                if (userData.rol === 'CLIENTE' || userData.rol === 'ADMIN' || userData.rol === 'BARBERO') {
+                    try {
+                        // Buscamos en el endpoint de perfiles filtrando por el ID de usuario
+                        const profiles = await userService.getProfileByUserId(userId);
+                        const profileData = Array.isArray(profiles) ? profiles[0] : profiles;
+
+                        if (profileData) {
+                            // FUSIONAMOS: Agregamos los campos del perfil al objeto final
+                            finalData = {
+                                ...finalData,
+                                telefono: profileData.telefono,
+                                direccion: profileData.direccion,
+                                fecha_nacimiento: profileData.fecha_nacimiento,
+                                preferencias: profileData.preferencias,
+                            };
+                        }
+                    } catch (profileErr) {
+                        console.warn("El usuario es Cliente pero no se encontró perfil asociado o falló la carga.", profileErr);
+                        // No bloqueamos la UI, simplemente mostramos los datos básicos
+                    }
+                }
+                
+                // Guardar el objeto combinado
+                setDisplayUser(finalData);
+
+            } catch (err) {
+                console.error("Error al cargar detalles:", err);
+                setError("No se pudo cargar la información del usuario.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadFullUserData();
     }, [userId]);
 
     if (loading) return <div className={styles.loadingContainer}>Cargando información...</div>;
     if (error) return <div className={styles.errorContainer}>{error}</div>;
-    if (!user) return null;
+    if (!displayUser) return null;
 
-    // Helper para formatear fechas
+    // Helper para fechas
     const formatDate = (dateString) => {
         if (!dateString) return 'Nunca';
         return new Date(dateString).toLocaleDateString('es-MX', {
@@ -40,10 +76,10 @@ const UserDetails = ({ userId, onClose }) => {
         <div className={styles.detailsContainer}>
             <div className={styles.headerProfile}>
                 <div className={styles.profileImageContainer}>
-                    {user.usuario.imagen ? (
+                    {displayUser.imagen ? (
                         <img 
-                            src={user.usuario.imagen} 
-                            alt={`Perfil de ${user.usuario.username}`} 
+                            src={displayUser.imagen} 
+                            alt={`Perfil de ${displayUser.username}`} 
                             className={styles.profileImage} 
                         />
                     ) : (
@@ -53,14 +89,14 @@ const UserDetails = ({ userId, onClose }) => {
                     )}
                 </div>
                 <h2 className={styles.fullName}>
-                    {user.usuario.nombres} {user.usuario.apellidos}
+                    {displayUser.nombres} {displayUser.apellidos}
                 </h2>
                 <div className={styles.badgesContainer}>
-                    <span className={`${styles.badge} ${styles[user.usuario.rol]}`}>
-                        {user.usuario.rol}
+                    <span className={`${styles.badge} ${styles[displayUser.rol]}`}>
+                        {displayUser.rol}
                     </span>
-                    <span className={`${styles.badge} ${user.usuario.esta_activo ? styles.active : styles.inactive}`}>
-                        {user.usuario.esta_activo ? 'Activo' : 'Inactivo'}
+                    <span className={`${styles.badge} ${displayUser.esta_activo ? styles.active : styles.inactive}`}>
+                        {displayUser.esta_activo ? 'Activo' : 'Inactivo'}
                     </span>
                 </div>
             </div>
@@ -69,41 +105,40 @@ const UserDetails = ({ userId, onClose }) => {
 
             <div className={styles.infoGrid}>
                 
-                {/* Sección: Cuenta */}
+                {/* --- DATOS DE CUENTA (/api/usuarios/) --- */}
                 <div className={styles.infoGroup}>
                     <label>Nombre de Usuario</label>
-                    <p>{user.usuario.username}</p>
+                    <p>{displayUser.username}</p>
                 </div>
                 <div className={styles.infoGroup}>
                     <label>Correo Electrónico</label>
-                    <p>{user.usuario.correo}</p>
+                    <p>{displayUser.correo || displayUser.email}</p>
                 </div>
 
-                {/* Sección: Contacto (Datos del Perfil) */}
+                {/* --- DATOS DE PERFIL (/api/perfiles-clientes/) --- */}
                 <div className={styles.infoGroup}>
                     <label>Teléfono</label>
-                    <p>{user.telefono || 'No registrado'}</p>
+                    <p>{displayUser.telefono || 'No registrado'}</p>
                 </div>
                 <div className={styles.infoGroup}>
                     <label>Dirección</label>
-                    <p>{user.direccion || 'No registrada'}</p>
+                    <p>{displayUser.direccion || 'No registrada'}</p>
                 </div>
 
-                {/* Sección: Actividad */}
+                {/* --- DATOS DE ACTIVIDAD --- */}
                 <div className={styles.infoGroup}>
                     <label>Fecha de Registro</label>
-                    <p>{formatDate(user.usuario.fecha_registro)}</p>
+                    <p>{formatDate(displayUser.fecha_registro)}</p>
                 </div>
                 <div className={styles.infoGroup}>
                     <label>Último Inicio de Sesión</label>
-                    <p>{formatDate(user.usuario.ultimo_login)}</p>
+                    <p>{formatDate(displayUser.ultimo_login)}</p>
                 </div>
 
-                 {/* Sección: Preferencias (Opcional) */}
-                 {user.preferencias && (
+                 {displayUser.preferencias && (
                     <div className={`${styles.infoGroup} ${styles.fullWidth}`}>
                         <label>Preferencias / Notas</label>
-                        <p>{user.preferencias}</p>
+                        <p>{displayUser.preferencias}</p>
                     </div>
                  )}
             </div>

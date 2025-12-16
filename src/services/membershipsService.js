@@ -15,4 +15,25 @@ export const membershipService = {
 
     addProductToMembership: (data) => apiService.post('/membresias-productos/', data),
     removeProductFromMembership: (relationId) => apiService.delete(`/membresias-productos/${relationId}/`),
+
+    // --- SUSCRIPCIONES (Usuario Final) ---
+
+    /**
+     * Obtiene la suscripción del usuario.
+     * Al ser un filtro ?usuario=ID, la API suele devolver un Array.
+     */
+    getUserSubscription: (userId) => apiService.get(`/usuarios-membresias/?usuario=${userId}`),
+
+    /**
+     * Crea una nueva suscripción.
+     * Payload: { usuario_id, membresia_id, fecha_inicio, estado: 'ACTIVA' }
+     */
+    subscribeUser: (data) => apiService.post('/usuarios-membresias/', data),
+
+    /**
+     * Cancela (o actualiza) una suscripción.
+     */
+    updateSubscriptionStatus: (subscriptionId, status) => {
+        return apiService.patch(`/usuarios-membresias/${subscriptionId}/`, { estado: status });
+    },
 };

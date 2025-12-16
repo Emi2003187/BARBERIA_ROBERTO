@@ -1,14 +1,24 @@
 import React from 'react';
 import styles from './MembershipCard.module.css';
 
-// Recibimos los datos como "props"
-const MembershipCard = ({ title, price, description, features, idealFor, isHighlighted }) => {
+const MembershipCard = ({ 
+  title, 
+  price, 
+  description, 
+  features, 
+  idealFor, 
+  isHighlighted, 
+  onSubscribe,
+  isLoading,
+  buttonText = "Obtener Plan",
+  isDisabled = false
+}) => {
   
-  // Agregamos la clase 'highlighted' dinámicamente
-  const cardClassName = isHighlighted ? 'membership-card highlighted' : 'membership-card';
+  // Lógica para combinar clases de CSS Modules
+  const cardClassName = `${styles['membership-card']} ${isHighlighted ? styles['highlighted'] : ''}`;
 
   return (
-    <div className={styles['membership-card']}>
+    <div className={cardClassName}>
       <div className={styles['card-header']}>
         <h2>{title}</h2>
       </div>
@@ -22,8 +32,15 @@ const MembershipCard = ({ title, price, description, features, idealFor, isHighl
         ))}
       </ul>
       <p className={styles['card-ideal-for']}>{idealFor}</p>
+      
       <div className={styles['card-action']}>
-        <button className={styles['obtain-plan-button']}>Obtener Plan</button>
+        <button 
+            className={styles['obtain-plan-button']}
+            onClick={onSubscribe}      // <--- Conectamos el evento
+            disabled={isLoading || isDisabled}       // <--- Deshabilitamos si carga
+        >
+            {isLoading ? 'Procesando...' : buttonText}
+        </button>
       </div>
     </div>
   );

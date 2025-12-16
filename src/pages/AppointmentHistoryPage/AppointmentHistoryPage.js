@@ -1,49 +1,92 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../components/common/Modal/Modal';
 import AppointmentDetailsAdminModal from '../../components/layout/AppointmentDetailsAdminModal/AppointmentDetailsAdminModal';
+import { appointmentService } from '../../services/appointmentService';
 import styles from './AppointmentHistoryPage.module.css';
 
 import { ReactComponent as ViewDetailsIcon } from '../../assets/icons/attention-detail.svg';
 
-// Datos de muestra con fechas pasadas para simular el historial
-const sampleHistory = [
-  { id: 'h1', date: '2025-09-05', services: 'Corte con fade (30 mins), Cera...', client: 'mauris', barber: 'José Martínez', time: '12:30 PM' },
-  { id: 'h2', date: '2025-09-03', services: 'Retoque general (30 mins)', client: 'pollitomx', barber: 'Dorito', time: '3:00 PM' },
-  { id: 'h3', date: '2025-09-02', services: 'Corte aesthetic supremo (60 mins)', client: 'eduardo23', barber: 'Juan Pérez', time: '5:30 PM' },
-  { id: 'h4', date: '2025-08-29', services: 'Corte con fade (30 mins), Cera...', client: 'mauris', barber: 'José Martínez', time: '12:30 PM' },
-  { id: 'h5', date: '2025-08-28', services: 'Retoque general (30 mins)', client: 'pollitomx', barber: 'Dorito', time: '3:00 PM' },
-  { id: 'h6', date: '2025-08-27', services: 'Corte aesthetic supremo (60 mins)', client: 'eduardo23', barber: 'Juan Pérez', time: '5:30 PM' },
-  { id: 'h7', date: '2025-08-26', services: 'Corte con fade (30 mins), Cera...', client: 'mauris', barber: 'José Martínez', time: '12:30 PM' },
-];
-
 const AppointmentHistoryPage = () => {
+  const navigate = useNavigate();
+
+  // Estados
+  const [historyAppointments, setHistoryAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Estados del modal
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState(null);
-  const navigate = useNavigate(); // Inicializamos useNavigate
 
+  // Carga de datos
+  useEffect(() => {
+    const fetchHistory = async () => {
+      try {
+        setLoading(true);
+        // Obtenemos todas las citas
+        const data = await appointmentService.getAllAppointments();
+        
+        // Filtramos: Solo COMPLETADA o CANCELADA
+        const historyData = data.filter(appt => 
+            appt.estado === 'COMPLETADA' || appt.estado === 'CANCELADA'
+        );
+
+        // Ordenamos: Las más recientes primero (Descendente)
+        historyData.sort((a, b) => new Date(b.fecha_hora) - new Date(a.fecha_hora));
+
+        setHistoryAppointments(historyData);
+      } catch (err) {
+        console.error("Error cargando historial:", err);
+        setError("No se pudo cargar el historial de citas.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHistory();
+  }, []);
+
+  // Handlers
   const handleOpenDetailsModal = (appId) => {
     setSelectedAppointmentId(appId);
     setIsDetailsModalOpen(true);
   };
+
   const handleCloseDetailsModal = () => setIsDetailsModalOpen(false);
 
-  // Formateador de fecha simple
-  const formatDateForDisplay = (isoDate) => {
-    if (!isoDate) return '';
-    const parts = isoDate.split('-');
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  // Helpers de formato
+  const formatDate = (isoString) => {
+    if (!isoString) return '-';
+    return new Date(isoString).toLocaleDateString('es-MX', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+    });
   };
+
+  const formatTime = (isoString) => {
+    if (!isoString) return '-';
+    return new Date(isoString).toLocaleTimeString('es-MX', {
+        hour: '2-digit', minute: '2-digit', hour12: true
+    });
+  };
+
+  // Renderizado
+  if (loading) return <div className={styles['page-container']}><p className={styles.loading}>Cargando historial...</p></div>;
+  if (error) return <div className={styles['page-container']}><p className={styles.error}>{error}</p></div>;
 
   return (
     <div className={styles['page-container']}>
       <main className={styles['appointment-history-content']}>
         <header className={styles['page-header']}>
-          <h1>Historial de Citas - Admin</h1>
-          <p>Aquí se muestran las citas que han concluido.</p>
+          <div>
+            <h1>Historial de Citas - Admin</h1>
+            <p style={{textAlign: 'left'}}>Citas concluidas o canceladas.</p>
+          </div>
+          
           <div className={styles['header-buttons-container']}>
-            <button className={styles['add-button']}>Programar Cita</button>
-            {/* Botón 'Volver' que navega a la página anterior */}
+            <button className={styles['add-button']} onClick={() => navigate('/admin/crear-cita')}>
+                Programar Cita
+            </button>
             <button className={styles['add-button']} onClick={() => navigate('/admin/citas')}>
               Volver
             </button>
@@ -55,39 +98,78 @@ const AppointmentHistoryPage = () => {
             <thead>
               <tr>
                 <th>Fecha</th>
-                <th>Servicio(s)</th>
+                <th>Hora</th>
+                <th>Servicio</th>
                 <th>Cliente</th>
                 <th>Barbero</th>
-                <th>Hora</th>
+                <th>Estado</th>
                 <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
-              {sampleHistory.map((app) => (
-                <tr key={app.id}>
-                  <td>{formatDateForDisplay(app.date)}</td>
-                  <td>{app.services}</td>
-                  <td>{app.client}</td>
-                  <td>{app.barber}</td>
-                  <td>{app.time}</td>
-                  <td>
-                    <div className={styles['actions-cell']}>
-                      <ViewDetailsIcon className={styles['action-icon']} onClick={() => handleOpenDetailsModal(app.id)} />
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {historyAppointments.length === 0 ? (
+                  <tr>
+                      <td colSpan="7" style={{textAlign: 'center', padding: '30px', color: '#666'}}>
+                          No hay historial de citas aún.
+                      </td>
+                  </tr>
+              ) : (
+                  historyAppointments.map((appt) => (
+                    <tr key={appt.id}>
+                      <td>{formatDate(appt.fecha_hora)}</td>
+                      <td>{formatTime(appt.fecha_hora)}</td>
+                      
+                      <td>
+                          <strong>{appt.servicio?.nombre}</strong>
+                          <br/>
+                          <small style={{color: '#666'}}>${appt.servicio?.precio}</small>
+                      </td>
+
+                      {/* CLIENTE: Acceso directo (JSON plano de /citas/) */}
+                      <td>
+                          {appt.cliente 
+                              ? `${appt.cliente.nombres} ${appt.cliente.apellidos}`
+                              : 'Desconocido'}
+                      </td>
+
+                      {/* BARBERO */}
+                      <td>
+                          {appt.barbero 
+                              ? `${appt.barbero.nombres} ${appt.barbero.apellidos}`
+                              : 'Sin asignar'}
+                      </td>
+
+                      {/* ESTADO (Badge) */}
+                      <td>
+                        <span className={`${styles.badge} ${styles[appt.estado]}`}>
+                            {appt.estado}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className={styles['actions-cell']}>
+                          <ViewDetailsIcon 
+                            className={styles['action-icon']} 
+                            onClick={() => handleOpenDetailsModal(appt.id)} 
+                            title="Ver Detalles Completos"
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+              )}
             </tbody>
           </table>
         </div>
       </main>
 
+      {/* Modal solo lectura */}
       <Modal isOpen={isDetailsModalOpen} onClose={handleCloseDetailsModal}>
         <AppointmentDetailsAdminModal 
           selectedAppointmentId={selectedAppointmentId} 
           onClose={handleCloseDetailsModal}
-          onEdit={() => {}} // Pasamos una función vacía o nula
-          showEditButton={false} // Aquí le decimos al modal que NO muestre el botón 'Editar'
+          onEdit={() => {}} 
+          showEditButton={false}
         />
       </Modal>
     </div>

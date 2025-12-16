@@ -11,135 +11,119 @@ const defaultEmptyForm = {
   nombres: '',
   apellidos: '',
   telefono: '',
-  esta_activo: true, // Por defecto 'true' para usuarios nuevos
+  esta_activo: true, 
   subscriptionType: 'Básica',
   profilePic: null,
   code: '',
 };
 
-const mapApiToFormData = (apiData) => {
+const mapCombinedDataToFormData = (userData, profileData) => {
     return {
-        // Datos del 'usuario' anidado
-        username: apiData.usuario.username,
-        email: apiData.usuario.correo,
-        type: apiData.usuario.rol,
-        nombres: apiData.usuario.nombres,
-        apellidos: apiData.usuario.apellidos,
-        esta_activo: apiData.usuario.esta_activo,
+        // Datos del Usuario (Plano)
+        username: userData.username,
+        email: userData.correo || userData.email, // Fallback
+        type: userData.rol,
+        nombres: userData.nombres,
+        apellidos: userData.apellidos,
+        esta_activo: userData.esta_activo,
+        profilePic: userData.imagen,
 
-        // Datos del 'perfil' (nivel superior)
-        telefono: apiData.telefono,
+        // Datos del Perfil (si existe)
+        telefono: profileData ? profileData.telefono : '', 
 
-        // Campos por defecto del formulario
-        password: '', // Siempre vacío por defecto
-        subscriptionType: 'Básica', // (Este campo no viene de la API)
-        profilePic: apiData.usuario.imagen,
+        // Campos del formulario local
+        password: '', 
+        subscriptionType: 'Básica',
+        code: '',
     };
 };
 
-// Mapea nuestro ESTADO (plano) a la PETICIÓN de la API (anidada)
-const mapFormDataToApi = (formData) => {
-    const apiData = {
-      // Agregar los campos del perfil (nivel superior)
-        // telefono: formData.telefono,
-        // direccion: formData.direccion,
-
-        // Campos del 'usuario'
-        usuario: {
-            username: formData.username,
-            correo: formData.email,
-            rol: formData.type,
-        }
-    };
-
-    // Solo añade la contraseña si el usuario escribió una nueva
-    if (formData.password) {
-        apiData.usuario.password = formData.password;
-    }
-
-    return apiData;
-};
-
-// Mapea los datos del formulario al formato que pide /usuarios/registro/
 const mapFormDataToCreateApi = (formData) => {
     return {
         username: formData.username,
-        password: formData.password, // Obligatorio aquí
+        password: formData.password,
         correo: formData.email,
         nombres: formData.nombres,
         apellidos: formData.apellidos,
         codigo: formData.code,
-        
-        // Intentamos enviar el rol aunque la API lo ignore
         rol: formData.type 
     };
 };
 
 const UserForm = ({ onClose, userId }) => {
   const [formData, setFormData] = useState(defaultEmptyForm);
-  const [password, setPassword] = useState('');
-
   const [showPassword, setShowPassword] = useState(false);
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
 
-  // Almacenamos ambos ids
+  // IDs separados
   const [profileId, setProfileId] = useState(null);
   const [coreUserId, setCoreUserId] = useState(null);
-  // Estados para cargar los datos del usuario al abrir el modal
+
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [loadError, setLoadError] = useState(null);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
   const isEditing = userId !== null && userId !== 0;
 
   useEffect(() => {
-        // Si userId no es null/0, estamos en modo "Editar"
         if (isEditing) {
-            setIsLoadingData(true);
-            setLoadError(null);
-
-            // 'userId' de las props es el ID de Perfil
-            const idDePerfil = userId;
-            
-            userService.getUserById(idDePerfil)
-                .then(data => {
-                  // Guardamos los datos en el formulario
-                  setFormData(mapApiToFormData(data));
+            const loadData = async () => {
+                setIsLoadingData(true);
+                setLoadError(null);
+                try {
+                    // Cargar Usuario
+                    const userData = await userService.getUserById(userId);
                     
-                  // Guardamos los DOS IDs que necesitamos para la ACTUALIZACIÓN
-                  setProfileId(data.id);       // ID de /perfiles-clientes/
-                  setCoreUserId(data.usuario.id); // ID de /usuarios/
-                  
-                  setIsLoadingData(false);
-                })
-                .catch(err => {
+                    // Guardamos el ID del usuario para el submit
+                    setCoreUserId(userData.id);
+
+                    let foundProfile = null;
+
+                    if (userData.rol === 'CLIENTE' || userData.rol === 'ADMIN' || userData.rol === 'BARBERO') {
+                        try {
+                            const profiles = await userService.getProfileByUserId(userId);
+                            if (Array.isArray(profiles) && profiles.length > 0) {
+                                foundProfile = profiles[0];
+                                setProfileId(foundProfile.id); // Guardamos ID de perfil
+                            }
+                        } catch (err) {
+                            console.warn("No se pudo cargar el perfil del cliente", err);
+                        }
+                    } else {
+                        setProfileId(null);
+                    }
+
+                    // Mapear datos combinados al formulario
+                    setFormData(mapCombinedDataToFormData(userData, foundProfile));
+
+                } catch (err) {
                     console.error("Error cargando usuario:", err);
-                    setLoadError(err.message);
+                    setLoadError("No se pudieron cargar los datos del usuario.");
+                } finally {
                     setIsLoadingData(false);
-                });
+                }
+            };
+
+            loadData();
         } else {
-            // Estamos en modo "Crear"
+            // Modo Crear
             setFormData(defaultEmptyForm);
             setIsLoadingData(false);
-            //setLoadError(null);
         }
-    }, [userId]); // Este efecto se ejecuta cada vez que 'userId' cambia
+    }, [userId, isEditing]);
+
 
   const handleChange = (e) => {
     const { name, value, type, checked, files } = e.target;
     if (type === 'checkbox') {
-      // Manejo para checkboxes (esta_activo)
       setFormData(prev => ({ ...prev, [name]: checked }));
     } else if (type === 'file') {
-      // Manejo para archivos (imagen)
       setFormData(prev => ({ ...prev, [name]: files[0] }));
     } else {
-      // Manejo para todos los demás (text, password, email, select)
       setFormData(prev => ({ ...prev, [name]: value }));
     }
   };
@@ -149,7 +133,7 @@ const UserForm = ({ onClose, userId }) => {
         setIsSubmitting(true);
         setSubmitError(null);
 
-        // Datos de Usuario (Texto) - JSON
+        // Preparar datos de Usuario
         const coreUserData = {
             username: formData.username,
             correo: formData.email,
@@ -162,43 +146,42 @@ const UserForm = ({ onClose, userId }) => {
             coreUserData.password = formData.password;
         }
 
-        // Datos de Perfil (Texto) - JSON
+        // Preparar datos de Perfil
         const profileData = {
             telefono: formData.telefono,
         };
 
         try {
             if (isEditing) {
-                // Array de promesas (peticiones)
                 const promises = [];
 
-                // A. Actualizar datos de usuario (Texto)
+                // Actualizar Usuario
+                // Usamos coreUserId que obtuvimos en la carga
                 promises.push(userService.updateCoreUser(coreUserId, coreUserData));
                 
-                // B. Actualizar datos de perfil (Texto)
-                promises.push(userService.updateUserProfile(profileId, profileData));
+                // Actualizar Perfil (Solo si existe un profileId)
+                if (profileId && formData.type === 'CLIENTE') {
+                    promises.push(userService.updateUserProfile(profileId, profileData));
+                }
 
-                // C. Actualizar Imagen 
+                // Actualizar Imagen (Si cambió)
                 if (formData.profilePic && typeof formData.profilePic === 'object') {
                     promises.push(userService.updateUserImage(coreUserId, formData.profilePic));
                 }
 
-                // Esperamos a que TODAS terminen
                 await Promise.all(promises);
 
                 alert(`Usuario ${formData.username} actualizado correctamente.`);
                 onClose(true); 
 
             } else {
-                // Preparamos datos
+                // MODO CREAR
                 const createData = mapFormDataToCreateApi(formData);
                 
-                // Validamos contraseña (es obligatoria al crear)
                 if (!createData.password) {
                     throw new Error("La contraseña es obligatoria para nuevos usuarios.");
                 }
 
-                // Llamamos al servicio
                 await userService.createUser(createData);
                 
                 alert(`Usuario ${formData.username} creado correctamente.`);
@@ -206,20 +189,16 @@ const UserForm = ({ onClose, userId }) => {
             }
         } catch (err) {
             console.error("Error al guardar:", err);
-            setSubmitError(err.message || 'Error al guardar los cambios.');
+            // Mostrar mensaje legible si viene del backend
+            const msg = err.response?.data?.detail || err.message || 'Error al guardar los cambios.';
+            setSubmitError(msg);
         } finally {
             setIsSubmitting(false);
         }
   };
 
-  // Manejo de estado de carga
-  if (isLoadingData) {
-    return <div className={styles['form-loading']}>Cargando datos del usuario...</div>;
-   }
-
-  if (loadError) {
-    return <div className={styles['form-error-message']}>Error al cargar: {loadError}</div>;
-  }
+  if (isLoadingData) return <div className={styles['form-loading']}>Cargando datos...</div>;
+  if (loadError) return <div className={styles['form-error-message']}>{loadError}</div>;
 
   return (
     <form className={styles['add-membership-form']} onSubmit={handleSubmit}>
@@ -240,14 +219,14 @@ const UserForm = ({ onClose, userId }) => {
             value={formData.code} 
             onChange={handleChange} 
             placeholder="Ingresa un código válido..."
-            required // HTML5 validation
+            required 
             autoComplete="off"
           />
         </div>
         </div>
       )}
       
-      {/* Fila para nombres y apellidos */}
+      {/* Nombres y Apellidos */}
       <div className={styles['form-row']}>
           <div className={styles['form-group']}>
               <label htmlFor="nombres">Nombres</label>
@@ -259,43 +238,53 @@ const UserForm = ({ onClose, userId }) => {
           </div>
       </div>
 
-      {/* Fila para usuario, contraseña y correo */}
+      {/* Usuario, Contraseña, Correo */}
       <div className={styles['form-row']}>
         <div className={styles['form-group']}>
           <label htmlFor="username">Usuario</label>
           <input type="text" id="username" name="username" value={formData.username} onChange={handleChange} />
         </div>
-        <div className={styles['form-group']}>
+
+        {/* INPUT DE CONTRASEÑA */}
+        <div className={styles['inputWrapper']}> 
           <label htmlFor="password">Contraseña</label>
-          <input 
-          type={showPassword ? "text" : "password"} 
-          id="password" 
-          name="password" 
-          placeholder={isEditing ? "Nueva contraseña (opcional)" : "Contraseña obligatoria"} 
-          onChange={(e) => setPassword(e.target.value)}
-          required={!isEditing}
-          />
-          <span 
-            className={styles['password-toggle-icon']}
-            onClick={togglePasswordVisibility}
-          >
-            <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
-          </span>
+          <div className={styles['inputFieldWrapper']}>
+            <input 
+              type={showPassword ? "text" : "password"}
+              className={styles['inputField']}
+              id="password" 
+              name="password"
+              value={formData.password}
+              placeholder={isEditing ? "Nueva contraseña (opcional)" : "Contraseña obligatoria"} 
+              onChange={handleChange}
+              required={!isEditing}
+            />
+            <span 
+              className={styles['iconButton']}
+              onClick={togglePasswordVisibility}
+              role="button"
+              style={{ top: '50%', transform: 'translateY(-50%)', right: '10px', position: 'absolute' }} // Inline style forzado para asegurar posición
+            >
+               <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+            </span>
+          </div>
         </div>
+
         <div className={styles['form-group']}>
           <label htmlFor="email">Correo</label>
           <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} />
         </div>
       </div>
 
-      {/* Fila para Teléfono, Tipo de Cuenta y Checkbox */}
+      {/* Teléfono y Tipo */}
       <div className={styles['form-row']}>
-        {isEditing && (
+        {(formData.type === 'CLIENTE' || isEditing) && (
           <div className={styles['form-group']}>
             <label htmlFor="telefono">Teléfono</label>
             <input type="tel" name="telefono" value={formData.telefono} onChange={handleChange} />
           </div>
         )}
+        
         <div className={styles['form-group']}>
             <label htmlFor="type">Tipo de cuenta</label>
             <select id="type" name="type" value={formData.type} onChange={handleChange} className={styles['form-select']}>
@@ -318,31 +307,23 @@ const UserForm = ({ onClose, userId }) => {
           </div>
         )}
       </div>
+
       {isEditing && (
         <div className={styles['form-row']}>
-          <div className={styles['form-group']}>
-            <label htmlFor="subscriptionType">Tipo de subscripción</label>
-            <select id="subscriptionType" name="subscriptionType" value={formData.subscriptionType} onChange={handleChange} className={styles['form-select']}>
-              <option value="Básica">Básica</option>
-              <option value="Premium">Premium</option>
-              <option value="Deluxe">Deluxe</option>
-            </select>
-          </div>
-          <div className={`${styles['form-group']} ${styles['image-uploader-container']} `}>
+             <div className={`${styles['form-group']} ${styles['image-uploader-container']} `}>
             <label>Imagen de perfil</label>
             <div className={styles['image-preview-wrapper']}>
               <div className={styles['profile-image-preview']}>
                 {formData.profilePic ? (
                   <img 
                     src={typeof formData.profilePic === 'object' && formData.profilePic instanceof File
-                      ? URL.createObjectURL(formData.profilePic) // Para previsualizar un File
-                      : formData.profilePic // Si ya es una URL
+                      ? URL.createObjectURL(formData.profilePic)
+                      : formData.profilePic
                     }
-                    alt="Previsualización de perfil" 
+                    alt="Previsualización" 
                     className={styles['profile-pic-preview']} 
                   />
                 ) : (
-                  // Icono por defecto (si no hay imagen seleccionada ni cargada)
                   <PhotoIcon className={styles['profile-image-icon']} /> 
                 )}
               </div>
@@ -350,9 +331,9 @@ const UserForm = ({ onClose, userId }) => {
                 type="file"
                 id="profilePic"
                 name="profilePic"
-                accept="image/*" // Solo acepta archivos de imagen
+                accept="image/*"
                 onChange={handleChange}
-                className={styles['file-input-hidden']} // Para ocultar el input de archivo por defecto
+                className={styles['file-input-hidden']}
               />
               <label htmlFor="profilePic" className={styles['button-primary']}>
                 Inspeccionar...

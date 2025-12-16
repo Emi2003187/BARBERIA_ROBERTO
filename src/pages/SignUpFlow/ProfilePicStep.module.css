@@ -79,26 +79,56 @@ input[type="file"] {
 }
 
 .form-group input {
-  width: 100%;
+  width: 93%;
   padding: 12px;
   border: 1px solid #ccc;
   border-radius: 6px;
   font-size: 1em;
 }
 
-.password-toggle-icon {
-    position: absolute;
-    right: 300px;
-    top: 183px;
-    cursor: pointer;
-    color: #888;
-    font-size: 1rem;
-    background: none;
-    border: none;
-    padding: 0;
-    z-index: 10;
+.inputWrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    margin-bottom: 20px;
 }
 
-.password-toggle-icon:hover {
+.inputWrapper label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #555;
+  text-align: left;
+  font-size: 9pt;
+}
+
+.inputField {
+    width: 100%;
+    padding: 12px;
+    padding-right: 45px;    
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    height: 45px;
+    box-sizing: border-box;
+    font-size: 1em;
+}
+
+.iconButton {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    padding: 0;
+    z-index: 2;
+}
+
+.iconButton:hover {
     color: #1B76FC;
 }

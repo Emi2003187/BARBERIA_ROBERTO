@@ -1,15 +1,22 @@
 .admin-appointments-content {
     padding-top: 5px;
     padding-left: 10px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 15px;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .page-header {
     display: flex;
-    flex-direction: column;   /* Cambia la dirección a vertical */
-    align-items: flex-start; /* Alinea los elementos a la izquierda */
-    gap: 5px;                 /* Añade un espacio entre el título y el botón */
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
     margin-bottom: 25px;
     margin-left: 20px;
+    flex-shrink: 0;
 }
 
 .page-header h1 {
@@ -35,15 +42,18 @@
 }
 
 .table-container {
-    background-color: white;
-    border-radius: 8px;
+    border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    padding: 20px;
+    flex-grow: 1;
+    overflow-y: auto;
+    background: white;
+    position: relative;
+    z-index: 1;
 }
 
 .data-table {
     width: 100%;
-    border-collapse: collapse; /* Une los bordes de las celdas */
+    border-collapse: collapse;
     color: white;
     background: #0840b7;
 }
@@ -61,11 +71,21 @@
 }
 
 .data-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f8f9fa;
+    color: white;
+    z-index: 100;
+    padding: 15px;
+    text-align: left;
+    color: #444;
     font-weight: 600;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
 }
 
 .data-table tbody tr:last-child td {
-    border-bottom: none; /* Quita el borde de la última fila */
+    position: relative;
+    z-index: 0
 }
 
 .actions-cell {
@@ -112,3 +132,14 @@
 .button-secondary:hover {
   background-color: #5a6268;
 }
+
+/* Badges */
+.badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+.PENDIENTE { background: #ffeeba; color: #856404; }
+.CONFIRMADA { background: #d4edda; color: #155724; }
+
+/* Iconos */
+.action-icon { width: 20px; height: 20px; margin: 0 4px; cursor: pointer; fill: #fff; transition: transform 0.2s; }
+.action-icon:hover { transform: scale(1.1); fill: #f5ebff; }
+.delete-icon:hover { fill: #dc3545; }
+.confirm-icon:hover { fill: #28a745; }
