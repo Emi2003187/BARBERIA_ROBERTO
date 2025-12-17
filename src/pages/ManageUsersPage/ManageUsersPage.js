@@ -9,9 +9,11 @@ import UserDetails from '../../components/layout/UserDetails/UserDetails';
 import { ReactComponent as EditIcon } from '../../assets/icons/file-edit.svg';
 import { ReactComponent as DeleteIcon } from '../../assets/icons/trash-xmark.svg';
 import { ReactComponent as DetailsIcon } from '../../assets/icons/attention-detail.svg';
+import { ReactComponent as SearchIcon } from '../../assets/icons/search-eye.svg';
 
 const ManageUsersPage = () => {
     const navigate = useNavigate();
+    const [searchTerm, setSearchTerm] = useState('');
 
     const [users, setUsers] = useState([]); 
     const [loading, setLoading] = useState(true);
@@ -19,6 +21,20 @@ const ManageUsersPage = () => {
 
     const [editingUserId, setEditingUserId] = useState(null);
     const [viewingUserId, setViewingUserId] = useState(null);
+
+    // Lógica de Filtrado (Busca por nombre, apellido, username o email)
+    const filteredUsers = users.filter(user => {
+        // Unimos todo en un solo string para buscar más fácil
+        const searchText = searchTerm.toLowerCase();
+        
+        // Verificamos si alguna propiedad coincide
+        return (
+            (user.nombres && user.nombres.toLowerCase().includes(searchText)) ||
+            (user.apellidos && user.apellidos.toLowerCase().includes(searchText)) ||
+            (user.username && user.username.toLowerCase().includes(searchText)) ||
+            (user.correo && user.correo.toLowerCase().includes(searchText))
+        );
+    });
 
     useEffect(() => {
         const fetchUsers = async () => {
@@ -84,13 +100,24 @@ const ManageUsersPage = () => {
             <main className={`${styles['main-content']} ${styles['manage-users-content']}`}>
                 <header className={styles['page-header']}>
                     <h1>Manejo de Usuarios</h1>
+                    <p>Administra las cuentas del sistema.</p>
                     <div className={styles['header-actions']}>
                         <button className={styles['add-button']} onClick={handleOpenCreateModal}>
                             Nuevo Usuario
                         </button>
                         <button className={styles['add-button']} onClick={() => navigate('/admin/codigos-registro')}>
                             Códigos de Registro
-                        </button>
+                        </button>                        
+                    </div>
+                    <div className={styles['search-wrapper']}>
+                            <input 
+                                type="text" 
+                                placeholder="Buscar usuario..." 
+                                className={styles['search-input']}
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                            <SearchIcon className={styles['search-icon']}/>
                     </div>
                 </header>
 
@@ -108,7 +135,14 @@ const ManageUsersPage = () => {
                         </thead>
                         <tbody>
                             {/* Mapeamos usuarios planos */}
-                            {users.map((user) => (
+                            {filteredUsers.length === 0 ? (
+                                <tr>
+                                    <td colSpan="5" style={{textAlign: 'center'}}>
+                                        {searchTerm ? 'No se encontraron coincidencias.' : 'No hay usuarios registrados.'}
+                                    </td>
+                                </tr>
+                            ) : (
+                            filteredUsers.map((user) => (
                                 <tr key={user.id}>
                                     <td>{user.id}</td>
                                     <td>{user.username}</td>
@@ -144,7 +178,7 @@ const ManageUsersPage = () => {
                                         </div>
                                     </td>
                                 </tr>
-                            ))}
+                            )))}
                         </tbody>
                     </table>
                 </div>

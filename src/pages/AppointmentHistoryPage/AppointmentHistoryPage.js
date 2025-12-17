@@ -85,7 +85,7 @@ const AppointmentHistoryPage = () => {
           
           <div className={styles['header-buttons-container']}>
             <button className={styles['add-button']} onClick={() => navigate('/admin/crear-cita')}>
-                Programar Cita
+                + Nueva Cita
             </button>
             <button className={styles['add-button']} onClick={() => navigate('/admin/citas')}>
               Volver

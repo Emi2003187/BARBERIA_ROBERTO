@@ -39,8 +39,19 @@ async function request(endpoint, options = {}) {
 
         // Si la respuesta no es OK (ej. 404, 500), lanzamos un error
         if (!response.ok) {
-            const errorData = await response.json().catch(() => ({})); // Intenta parsear el error
-            throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`);
+            const errorData = await response.json().catch(() => ({}));
+            
+            // Buscamos un mensaje principal para el error estándar
+            const errorMessage = errorData.detail || errorData.message || `Error ${response.status}: ${response.statusText}`;
+            
+            // Creamos el objeto de error
+            const error = new Error(errorMessage);
+            
+            // Le adjuntamos los datos crudos al error
+            error.data = errorData; 
+            error.status = response.status;
+
+            throw error;
         }
 
         // Si la respuesta es 204 (No Content), no hay cuerpo que parsear

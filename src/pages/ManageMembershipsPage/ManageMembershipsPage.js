@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Modal from '../../components/common/Modal/Modal';
+import MembershipModal from '../../components/common/Modal/MembershipDetailsModal';
 import MembershipForm from '../../components/layout/MembershipForm/MembershipForm';
 import { membershipService } from '../../services/membershipsService'; 
 import styles from './ManageMembershipsPage.module.css';
@@ -7,6 +8,7 @@ import styles from './ManageMembershipsPage.module.css';
 import { ReactComponent as ViewIcon } from '../../assets/icons/search-alt.svg';
 import { ReactComponent as EditIcon } from '../../assets/icons/file-edit.svg';
 import { ReactComponent as DeleteIcon } from '../../assets/icons/trash-xmark.svg';
+import MembershipDetails from '../../components/layout/MembershipDetails/MembershipDetails';
 
 const ManageMembershipsPage = () => {
   const [memberships, setMemberships] = useState([]);
@@ -21,7 +23,6 @@ const ManageMembershipsPage = () => {
     try {
       setLoading(true);
       const data = await membershipService.getAllMemberships();
-      // Ajusta si tu API devuelve { results: [...] } o un array directo
       const list = Array.isArray(data) ? data : (data.results || []);
       setMemberships(list);
     } catch (err) {
@@ -44,6 +45,10 @@ const ManageMembershipsPage = () => {
   const handleOpenEditModal = (membership) => {
     setEditingMembership(membership); // Pasamos el objeto completo (con ID)
   };
+
+  const [viewingMembershipId, setViewingMembershipId] = useState(null);
+  const handleOpenViewModal = (membership) => setViewingMembershipId(membership.id);
+  const handleCloseViewModal = () => setViewingMembershipId(null);
   
   const handleCloseModal = (shouldRefresh = false) => {
     setEditingMembership(null);
@@ -119,7 +124,7 @@ const ManageMembershipsPage = () => {
                       <ViewIcon 
                         className={styles['action-icon']} 
                         title="Ver detalles"
-                        onClick={() => handleOpenEditModal(membership)}
+                        onClick={() => handleOpenViewModal(membership)}
                       />
                       <EditIcon 
                         className={styles['action-icon']} 
@@ -150,6 +155,13 @@ const ManageMembershipsPage = () => {
             />
         )}
       </Modal>
+
+      {/* MODAL PARA VER DETALLES */}
+      <MembershipModal isOpen={viewingMembershipId !== null} onClose={handleCloseViewModal}>
+        {viewingMembershipId && (
+          <MembershipDetails membershipId={viewingMembershipId} onClose={handleCloseViewModal} />
+        )}
+      </MembershipModal>
     </div>
   );
 };

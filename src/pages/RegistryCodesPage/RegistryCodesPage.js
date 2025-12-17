@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { userService } from '../../services/userService';
 import styles from './RegistryCodesPage.module.css';
 import { ReactComponent as CopyIcon } from '../../assets/icons/file-edit.svg';
+import { useNavigate } from 'react-router-dom';
 
 const RegistryCodesPage = () => {
   const [codes, setCodes] = useState([]);
@@ -10,8 +11,9 @@ const RegistryCodesPage = () => {
   
   // Estado para el botón de generar (evitar doble click)
   const [isGenerating, setIsGenerating] = useState(false);
+  const navigate = useNavigate();
 
-  // CARGA INICIAL
+  // Carga inicial
   const fetchCodes = async () => {
     try {
       setLoading(true);
@@ -33,7 +35,7 @@ const RegistryCodesPage = () => {
     fetchCodes();
   }, []);
 
-  // GENERAR CÓDIGO
+  // Generar código
   const handleGenerateCode = async () => {
     try {
       setIsGenerating(true);
@@ -41,7 +43,6 @@ const RegistryCodesPage = () => {
       
       // Recargamos la lista para ver el nuevo código arriba
       await fetchCodes();
-      // Opcional: Mostrar mensaje éxito
     } catch (err) {
       console.error("Error generando código:", err);
       alert("Error al generar el código. Intenta nuevamente.");
@@ -50,7 +51,7 @@ const RegistryCodesPage = () => {
     }
   };
 
-  // COPIAR AL PORTAPAPELES
+  // Copiar al portapapeles
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
     alert(`Código ${text} copiado al portapapeles.`);
@@ -77,14 +78,19 @@ const RegistryCodesPage = () => {
             <h1>Códigos de Registro</h1>
             <p className={styles.subtitle}>Gestiona los tokens de acceso para nuevos usuarios.</p>
           </div>
+          <div className={styles['header-buttons-container']}>
+            <button 
+              className={styles['generate-button']} 
+              onClick={handleGenerateCode}
+              disabled={isGenerating}
+            >
+              {isGenerating ? 'Generando...' : '+ Generar Código'}
+            </button>
+            <button className={styles['generate-button']} onClick={() => navigate('/admin/usuarios')}>
+              Volver
+            </button>
+          </div>
           
-          <button 
-            className={styles['generate-button']} 
-            onClick={handleGenerateCode}
-            disabled={isGenerating}
-          >
-            {isGenerating ? 'Generando...' : '+ Generar Código'}
-          </button>
         </header>
 
         <div className={styles['table-container']}>

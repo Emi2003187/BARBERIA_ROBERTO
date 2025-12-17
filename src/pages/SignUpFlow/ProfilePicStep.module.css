@@ -84,13 +84,14 @@ input[type="file"] {
   border: 1px solid #ccc;
   border-radius: 6px;
   font-size: 1em;
+  margin-bottom: 5px;
 }
 
 .inputWrapper {
     position: relative;
     width: 100%;
     display: flex;
-    margin-bottom: 20px;
+    margin-bottom: 5px;
 }
 
 .inputWrapper label {

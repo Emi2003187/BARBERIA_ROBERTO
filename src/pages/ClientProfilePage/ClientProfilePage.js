@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext'; // Para obtener el ID inicial
 import { userService } from '../../services/userService';
 import { authService } from '../../services/authService';
-import Navbar from '../../components/layout/Navbar/Navbar';
 import styles from './ClientProfilePage.module.css';
 import { ReactComponent as CameraIcon } from '../../assets/icons/photo-icon.svg';
+import { findForbiddenWord, getFriendlyErrorMessage } from '../../utils/validations';
 
 const ClientProfilePage = () => {
     const { user, login } = useAuth(); // 'login' sirve para actualizar el contexto si cambiamos datos críticos
@@ -16,6 +16,9 @@ const ClientProfilePage = () => {
     // Estados de edición
     const [isEditing, setIsEditing] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+
+    // Errores por campo (validación)
+    const [fieldErrors, setFieldErrors] = useState({});
 
     // Bandera para saber si es un perfil nuevo
     const [isNewProfile, setIsNewProfile] = useState(false);
@@ -31,7 +34,10 @@ const ClientProfilePage = () => {
         const loadProfile = async () => {
             setLoading(true);
             try {
+                console.log("--- 1. INICIANDO CARGA DE PERFIL ---");
+                
                 const fullUserData = await authService.getCurrentUser();
+                console.log("--- 2. USUARIO ACTUAL (Auth):", fullUserData); 
                 
                 // Guardamos los datos base del usuario (necesarios para el ID al crear)
                 setCoreUser(fullUserData);
@@ -39,21 +45,36 @@ const ClientProfilePage = () => {
                 if (fullUserData && fullUserData.perfil_cliente) {
                     // CASO A: TIENE PERFIL (Lógica existente)
                     const profileId = fullUserData.perfil_cliente.id;
-                    const data = await userService.getUserById(profileId);
-                    setProfileData(data);
+                    const userId = fullUserData.id; // El ID del usuario real
+                    
+                    console.log(`--- 3. DATOS DETECTADOS: UserID: ${userId}, ProfileID: ${profileId}`);
+
+                    // AQUÍ ESTÁ LA SOSPECHA: ¿Qué endpoint estamos llamando y con qué ID?
+                    console.log(`--- 4. LLAMANDO A userService.getProfileByUserId(${userId})...`);
+                    
+                    const data = await userService.getProfileByUserId(userId);
+                    
+                    console.log("--- 5. RESPUESTA DE LA API (DATA):", data);
+
+                    const perfilEncontrado = Array.isArray(data) ? data[0] : data;
+
+                    console.log("--- 6. PERFIL PROCESADO:", perfilEncontrado);
+
+                    setProfileData(perfilEncontrado);
                     
                     setFormData({
-                        nombres: data.usuario.nombres,
-                        apellidos: data.usuario.apellidos,
-                        email: data.usuario.correo,
-                        username: data.usuario.username,
-                        telefono: data.telefono,
-                        direccion: data.direccion,
-                        preferencias: data.preferencias,
+                        nombres: perfilEncontrado.usuario.nombres,
+                        apellidos: perfilEncontrado.usuario.apellidos,
+                        email: perfilEncontrado.usuario.correo,
+                        username: perfilEncontrado.usuario.username,
+                        telefono: perfilEncontrado.telefono || '',
+                        direccion: perfilEncontrado.direccion || '',
+                        preferencias: perfilEncontrado.preferencias || '',
                     });
                     setIsNewProfile(false);
                 } else {
                     // CASO B: NO TIENE PERFIL (Onboarding)
+                    console.log("--- 3B. NO HAY PERFIL DE CLIENTE (Usuario Nuevo) ---");
                     console.log("Usuario nuevo: Iniciando creación de perfil.");
                     
                     // Pre-llenamos con lo que sabemos de la cuenta de usuario
@@ -77,6 +98,7 @@ const ClientProfilePage = () => {
                     });
                 }
             } catch (error) {
+                console.error("--- ERROR EN CARGA ---", error);
                 console.error("Error cargando:", error);
             } finally {
                 setLoading(false);
@@ -86,9 +108,74 @@ const ClientProfilePage = () => {
         loadProfile();
     }, []);
 
-    // Manejo de Inputs
+    // Manejo de Inputs con Masking y Validación parcial
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        const { name, value, type, checked, files } = e.target;
+        let finalValue = value;
+
+        if (type === 'checkbox') finalValue = checked;
+        else if (type === 'file') finalValue = files[0];
+
+        // Nombres/Apellidos: solo letras y espacios
+        if (name === 'nombres' || name === 'apellidos') {
+            if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]*$/.test(value)) {
+                return; // rechazamos caracteres inválidos
+            }
+        }
+
+        // Teléfono: formateo visual (XXX) XXX XXXX
+        if (name === 'telefono') {
+            const numbersOnly = value.replace(/[^\d]/g, '');
+            if (numbersOnly.length < 4) finalValue = numbersOnly;
+            else if (numbersOnly.length < 7) finalValue = `(${numbersOnly.slice(0,3)}) ${numbersOnly.slice(3)}`;
+            else finalValue = `(${numbersOnly.slice(0,3)}) ${numbersOnly.slice(3,6)} ${numbersOnly.slice(6,10)}`;
+        }
+
+        setFormData(prev => ({ ...prev, [name]: finalValue }));
+
+        // Limpiar error si existía
+        if (fieldErrors[name]) {
+            setFieldErrors({ ...fieldErrors, [name]: null });
+        }
+    };
+
+    const validateForm = () => {
+        const errors = {};
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!formData.nombres) errors.nombres = 'El nombre es requerido.';
+        if (!formData.apellidos) errors.apellidos = 'Los apellidos son requeridos.';
+        if (formData.email && !emailRegex.test(formData.email)) errors.email = 'Formato de correo inválido.';
+        if (formData.telefono) {
+            const numbersOnly = formData.telefono.replace(/[^\d]/g, '');
+            if (numbersOnly.length !== 10) errors.telefono = 'El teléfono debe contener 10 dígitos.';
+        }
+
+        // Validar Username prohibido
+        if (formData.username) {
+            const lowerUser = formData.username.toLowerCase();
+            if (lowerUser.includes('admin') || lowerUser.includes('root') || lowerUser.includes('superuser')) {
+                errors.username = "No se permite el uso de palabras reservadas como 'admin'.";
+            }
+        }
+        
+        // Validar Username con lista negra
+        const palabraEncontrada = findForbiddenWord(formData.username);
+        if (palabraEncontrada) {
+            errors.username = `El nombre de usuario no es válido (contiene una palabra prohibida).`;
+        }
+        
+        // Validar Nombres
+        if (findForbiddenWord(formData.nombres)) {
+            errors.nombres = "El nombre contiene términos no permitidos.";
+        }
+        
+        // Validar apellidos
+        if (findForbiddenWord(formData.apellidos)) {
+            errors.apellidos = "Los apellidos contienen términos no permitidos.";
+        }
+
+        return errors;
     };
 
     // Manejo de Imagen (Subida inmediata)
@@ -137,10 +224,17 @@ const ClientProfilePage = () => {
                 };
 
                 // Ejecutamos Actualizar Usuario (Core) + Crear Perfil (Nuevo)
+                const validationErrors = validateForm();
+                if (Object.keys(validationErrors).length > 0) {
+                    setFieldErrors(validationErrors);
+                    setIsSaving(false);
+                    return;
+                }
+
                 await Promise.all([
-                    userService.updateCoreUser(coreUser.id, coreData),
-                    userService.createClientProfile(createProfileData)
-                ]);
+                        userService.updateCoreUser(coreUser.id, coreData),
+                        userService.createClientProfile(createProfileData)
+                    ]);
 
                 alert("¡Perfil creado exitosamente! Bienvenido.");
                 
@@ -158,10 +252,17 @@ const ClientProfilePage = () => {
                     preferencias: formData.preferencias
                 };
 
+                const validationErrors = validateForm();
+                if (Object.keys(validationErrors).length > 0) {
+                    setFieldErrors(validationErrors);
+                    setIsSaving(false);
+                    return;
+                }
+
                 await Promise.all([
-                    userService.updateCoreUser(coreUserId, coreData),
-                    userService.updateUserProfile(profileId, extendedData)
-                ]);
+                        userService.updateCoreUser(profileData.usuario.id, coreData),
+                        userService.updateUserProfile(profileId, extendedData)
+                    ]);
 
                 alert("Perfil actualizado correctamente.");
                 setIsEditing(false);
@@ -175,8 +276,10 @@ const ClientProfilePage = () => {
             }
 
         } catch (error) {
+            console.error("Error al guardar:", error);
             console.error(error);
-            alert("Error al guardar cambios: " + (error.message || "Verifica los datos."));
+            const mensajeAmigable = getFriendlyErrorMessage(error);        
+            alert(mensajeAmigable);
         } finally {
             setIsSaving(false);
         }
@@ -262,6 +365,7 @@ const ClientProfilePage = () => {
                                 onChange={handleChange} 
                                 disabled={!isEditing}
                             />
+                            {fieldErrors.nombres && <span style={{color: 'red', fontSize: '0.8rem'}}>{fieldErrors.nombres}</span>}
                         </div>
                         <div className={styles.formGroup}>
                             <label>Apellidos</label>
@@ -272,6 +376,7 @@ const ClientProfilePage = () => {
                                 onChange={handleChange} 
                                 disabled={!isEditing}
                             />
+                            {fieldErrors.apellidos && <span style={{color: 'red', fontSize: '0.8rem'}}>{fieldErrors.apellidos}</span>}
                         </div>
 
                         {/* Datos de Cuenta */}
@@ -294,6 +399,7 @@ const ClientProfilePage = () => {
                                 onChange={handleChange} 
                                 disabled={!isEditing}
                             />
+                            {fieldErrors.email && <span style={{color: 'red', fontSize: '0.8rem'}}>{fieldErrors.email}</span>}
                         </div>
 
                         {/* Datos de Contacto */}
@@ -307,6 +413,7 @@ const ClientProfilePage = () => {
                                 disabled={!isEditing}
                                 placeholder="Agrega tu número"
                             />
+                            {fieldErrors.telefono && <span style={{color: 'red', fontSize: '0.8rem'}}>{fieldErrors.telefono}</span>}
                         </div>
                         <div className={styles.formGroup}>
                             <label>Dirección</label>

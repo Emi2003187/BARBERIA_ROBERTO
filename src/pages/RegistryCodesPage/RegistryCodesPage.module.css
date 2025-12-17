@@ -41,6 +41,7 @@
     font-weight: bold;
     cursor: pointer;
     transition: background-color 0.3s;
+    margin-left: 5px;
 }
 
 .generate-button:hover:not(:disabled) {
