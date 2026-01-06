@@ -1,0 +1,484 @@
+/* dashboard.css - layout and dashboard components
+   Sections: general helpers, layout, content, KPI rows, mid/bottom areas, tables, pagination
+*/
+
+.blurred {
+    filter: blur(4px);
+    transition: filter 0.3s;
+}
+
+/* Admin-specific body styling */
+body.admin-layout {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 0;
+}
+
+/* Default body fallback for admin pages */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 0;
+}
+
+.main-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: #f4f6fb;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #f4f6fb;
+    margin-left: calc(52px + 18px); /* Approximated fit-content for collapsed sidebar */
+    transition: filter 0.3s;
+}
+
+/* Force the left margin for admin panel content (admins) */
+body.admin-layout .content {
+    margin-left: calc(52px + 18px);
+}
+
+.dashboard-top {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    justify-self: center;
+    align-self: center;
+    width: 95%;
+}
+
+.kpi-row {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+.kpi-card {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+    padding: 1.5rem 2rem 1.5rem 2rem;
+    flex: 1 1 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    transition: box-shadow 0.2s;
+}
+
+.kpi-card.kpi-primary {
+    background: #1B76FC;
+    color: #fff;
+}
+
+.kpi-card.kpi-primary .kpi-title,
+.kpi-card.kpi-primary .kpi-value,
+.kpi-card.kpi-primary .kpi-trend {
+    color: #fff;
+}
+
+.kpi-card .kpi-icon {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    font-size: 2rem;
+    opacity: 0.18;
+}
+
+.kpi-card:hover {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+}
+
+.kpi-title {
+    font-size: 1.1rem;
+    color: #888;
+    margin-bottom: 0.8rem;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.kpi-value {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: #2d3a4b;
+    margin-bottom: 0.5rem;
+}
+
+.kpi-trend {
+    font-size: 1rem;
+    color: #4caf50;
+    margin-top: 0.2rem;
+    font-weight: 500;
+}
+
+.kpi-trend.down {
+    color: #e53935;
+}
+
+.dashboard-middle {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    justify-self: center;
+    align-self: center;
+    width: 95%;
+    max-height: 550px;
+}
+
+.dashboard-middle-left,
+.dashboard-middle-right {
+    flex: 1 1 400px;
+    display: flex;
+    max-height: 500px;
+    min-height: 450px;
+}
+
+.dashboard-middle-right {
+    flex: 0.5;
+    display: flex;
+    max-height: 500px;
+    min-height: 450px;
+}
+
+.dashboard-middle-left canvas {
+    overflow: auto;
+    align-self: center;
+}
+
+.dashboard-middle-right canvas {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    margin: 0 auto !important;
+    display: block !important;
+    overflow: auto;
+    align-self: center;
+}
+
+.kpi-wide {
+    max-width: none;
+    width: 100%;
+    align-items: flex-start;
+    box-sizing: border-box;
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.kpi-settings {
+    float: right;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.dashboard-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: center;
+    justify-self: center;
+    align-self: center;
+    width: 95%;
+    height: auto;
+}
+
+.dashboard-bottom .kpi-card {
+    width: 100%;
+    max-width: none;
+}
+
+#customersContainer {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.customers-table-wrap {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.customers-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    background: #fff;
+    border-radius: 1rem;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.customers-table th,
+.customers-table td {
+    padding: 0.8rem 1rem;
+    text-align: left;
+}
+
+.customers-table th {
+    background: #f4f6fb;
+    color: #232946;
+    font-weight: 700;
+}
+
+.customers-table tr {
+    border-bottom: 1px solid #ececec;
+}
+
+.customers-table tr:last-child {
+    border-bottom: none;
+}
+
+.customers-table td {
+    color: #232946;
+}
+
+/* Customer table buttons */
+.customers-table .btn.small {
+    background: #1B76FC;
+    color: white;
+    border: none;
+    border-radius: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin: 0 0.2rem;
+}
+
+/* Sales stats container */
+.sales-stats {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    gap: 0 !important;
+    justify-content: space-between !important;
+}
+
+/* Sales stats layout container */
+.sales-stats-layout {
+    display: flex !important;
+    gap: 1rem !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    box-sizing: border-box !important;
+    align-items: flex-start !important;
+    flex-direction: row !important;
+    margin-top: auto !important;
+}
+
+/* Sales stats controls */
+.sales-stats-controls {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.4rem !important;
+    padding: 0.8rem !important;
+    background: #fff !important;
+    border-radius: 0.6rem !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    min-width: 160px !important;
+    flex: 0 0 180px !important;
+    height: fit-content !important;
+    box-sizing: border-box !important;
+    max-height: 120px !important;
+}
+
+.sales-stats-controls h4 {
+    margin: 0 0 0.2rem 0;
+    font-weight: 700;
+    color: #232946;
+    font-size: 0.9rem;
+}
+
+.sales-stats-controls label {
+    font-weight: 600;
+    color: #232946;
+    font-size: 0.8rem;
+    margin-bottom: 0.1rem;
+}
+
+.sales-stats-controls select {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #e0e0e0;
+    border-radius: 0.4rem;
+    background: white;
+    color: #232946;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+}
+
+.sales-stats-controls select:focus {
+    outline: none;
+    border-color: #1B76FC;
+    box-shadow: 0 0 0 3px rgba(27, 118, 252, 0.1);
+}
+
+.sales-stats-controls select:hover {
+    border-color: #1B76FC;
+}
+
+/* Sales stats table container */
+.sales-stats-table-container {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    max-height: 160px !important;
+}
+
+/* Ensure parent container allows full width */
+#salesStats {
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* Sales stats table */
+.sales-stats-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background: #fff !important;
+    border-radius: 1rem !important;
+    font-size: 0.9rem !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+.sales-stats-table th,
+.sales-stats-table td {
+    padding: 0.7rem 0.8rem !important;
+    text-align: left !important;
+}
+
+.sales-stats-table th {
+    background: #f4f6fb;
+    color: #232946;
+    font-weight: 700;
+    font-size: 0.85rem;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.sales-stats-table tr {
+    border-bottom: 1px solid #ececec;
+}
+
+.sales-stats-table tr:last-child {
+    border-bottom: none;
+}
+
+.sales-stats-table td {
+    color: #232946;
+    font-size: 0.85rem;
+}
+
+.sales-stats-table .empty {
+    text-align: center;
+    color: #888;
+    font-style: italic;
+    padding: 1.5rem;
+}
+
+
+.pagination {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1.2rem 0 0 0;
+    align-items: center;
+}
+
+.pagination button {
+    background: #fff;
+    border: 1px solid #1B76FC;
+    color: #1B76FC;
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.9rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.pagination button.active,
+.pagination button:hover {
+    background: #1B76FC;
+    color: #fff;
+}
+
+.pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f0f0f0;
+    border-color: #d0d0d0;
+    color: #888;
+}
+
+.pagination button:disabled:hover {
+    background: #f0f0f0;
+    color: #888;
+}
+
+.pagination span {
+    color: #888;
+    font-size: 1.1rem;
+    margin: 0 0.2rem;
+}
+
+.kpi-trend.down {
+    color: #e53935;
+}
+
+.kpi-trend.up {
+    color: #4caf50;
+}
+
+.kpi-trend.neutral {
+    color: #1B76FC;
+}
+
+/* Chart loading state */
+.chart-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #888;
+    font-style: italic;
+    font-size: 1rem;
+}
+
+/* Loading state for empty tables */
+.empty {
+    text-align: center;
+    color: #888;
+    font-style: italic;
+    padding: 1.5rem;
+}
+
+/* Simple admin pages (keeps same left spacing as dashboard sections) */
+.admin-simple-page {
+    width: 95%;
+    max-width: 1400px;
+    margin: 2rem auto;
+    box-sizing: border-box;
+}

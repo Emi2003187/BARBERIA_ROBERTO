@@ -1,0 +1,33 @@
+.barber-calendar-tabs-container {
+  width: 95%;
+  max-width: 1400px;
+  margin: 2rem auto 0;
+  box-sizing: border-box;
+}
+
+.barber-calendar-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.barber-calendar-tab {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  background: #f5f5f5;
+  color: #000000;
+  cursor: pointer;
+}
+
+.barber-calendar-tab.active {
+  background: #1B76FC;
+  color: #fff;
+  border-color: #1B76FC;
+}
+
+/* Cancels AgendaPage's own top margin (2rem) so tabs and content feel like one page */
+.barber-calendar-tabs-container.compact-next {
+  margin-bottom: -2rem;
+}

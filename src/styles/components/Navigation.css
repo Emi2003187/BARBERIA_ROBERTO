@@ -1,0 +1,247 @@
+/* Catalog Navigation - Classic Barbershop Styling */
+.catalog-nav {
+  background: linear-gradient(135deg, var(--bg-dark) 0%, var(--primary-blue) 100%);
+  color: var(--text-white);
+  padding: 0;
+  box-shadow: var(--shadow-heavy);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 3px solid var(--primary-red);
+}
+
+.catalog-nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-lg) var(--spacing-xl);
+}
+
+.logo h1 {
+  color: var(--gold);
+  margin: 0;
+  font-size: 2rem;
+  font-weight: bold;
+  text-decoration: none;
+  font-family: var(--font-primary);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  letter-spacing: 1px;
+}
+
+.catalog-nav-menu {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: var(--spacing-xl);
+}
+
+.catalog-nav-menu a {
+  color: var(--text-white);
+  text-decoration: none;
+  font-weight: 500;
+  font-family: var(--font-secondary);
+  transition: all 0.3s ease;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  position: relative;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.catalog-nav-menu a::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  background: var(--gold);
+  transition: width 0.3s ease;
+}
+
+.catalog-nav-menu a:hover {
+  color: var(--gold);
+  background: rgba(255, 215, 0, 0.1);
+}
+
+.catalog-nav-menu a:hover::after {
+  width: 100%;
+}
+
+.catalog-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.cart-button {
+  background: linear-gradient(135deg, var(--primary-red), var(--accent-red));
+  border: 2px solid var(--primary-red);
+  color: var(--text-white);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: var(--font-secondary);
+}
+
+.cart-button:hover {
+  background: linear-gradient(135deg, var(--accent-red), var(--primary-red));
+  border-color: var(--accent-red);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(220, 20, 60, 0.3);
+}
+
+.cart-count {
+  background: var(--gold);
+  color: var(--text-dark);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  margin-left: var(--spacing-xs);
+}
+
+.menu-button {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-white);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.menu-button:hover {
+  color: var(--gold);
+}
+
+/* Admin Navigation - Professional Barbershop Theme */
+.admin-nav {
+  background: linear-gradient(180deg, var(--bg-dark) 0%, var(--primary-blue) 100%);
+  color: var(--text-white);
+  width: 280px;
+  min-height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  overflow-y: auto;
+  border-right: 3px solid var(--primary-red);
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.admin-nav-header {
+  padding: var(--spacing-2xl) var(--spacing-lg);
+  background: linear-gradient(135deg, var(--primary-red), var(--bg-dark));
+  border-bottom: 2px solid var(--gold);
+  text-align: center;
+}
+
+.admin-nav-header h2 {
+  color: #f39c12;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.admin-nav h1 {
+  color: var(--gold);
+  margin: 0;
+  font-size: 1.8rem;
+  font-family: var(--font-primary);
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  letter-spacing: 1px;
+}
+
+.admin-nav-menu {
+  list-style: none;
+  margin: 0;
+  padding: var(--spacing-md) 0;
+}
+
+.admin-nav-menu li {
+  margin: 0;
+}
+
+.admin-nav-menu a {
+  display: block;
+  color: var(--cream);
+  text-decoration: none;
+  padding: var(--spacing-lg) var(--spacing-lg);
+  transition: all 0.3s ease;
+  border-left: 4px solid transparent;
+  font-family: var(--font-secondary);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+}
+
+.admin-nav-menu a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: linear-gradient(135deg, var(--gold), var(--accent-gold));
+  transition: width 0.3s ease;
+}
+
+.admin-nav-menu a:hover {
+  background: rgba(255, 215, 0, 0.1);
+  color: var(--text-white);
+  border-left-color: var(--gold);
+  padding-left: calc(var(--spacing-lg) + 8px);
+}
+
+.admin-nav-menu a:hover::before {
+  width: 4px;
+}
+
+.admin-nav-menu a.active {
+  background: rgba(255, 215, 0, 0.15);
+  color: var(--gold);
+  border-left-color: var(--gold);
+  font-weight: 600;
+}
+
+.admin-nav-menu a.active::before {
+  width: 4px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .catalog-nav-menu {
+    display: none;
+  }
+  
+  .menu-button {
+    display: block;
+  }
+  
+  .catalog-nav-container {
+    padding: 1rem;
+  }
+  
+  .admin-nav {
+    width: 100%;
+    position: relative;
+    min-height: auto;
+  }
+}

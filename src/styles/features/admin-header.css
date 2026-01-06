@@ -1,0 +1,199 @@
+/* admin-header.css - top header layout and badge styling for admin panel */
+.admin-header {
+    background: #1B76FC;
+    color: #fff;
+    padding: 1.2rem 2rem 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-bottom: 2.5rem;
+    height: auto;
+    margin-left: calc(52px + 18px);
+    position: relative;
+    transition: margin-left 0.3s;
+}
+
+/* When sidebar is expanded */
+.main-layout.sidebar-expanded .admin-header {
+    margin-left: 220px;
+}
+
+/* Ensure header styles only apply in admin layout */
+body.admin-layout .admin-header {
+    background: #1B76FC !important;
+    color: #fff !important;
+}
+
+.admin-header-right {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.admin-header-bell {
+    position: relative;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.admin-header-badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    background: #ff3b3b;
+    color: #fff;
+    font-size: 0.8rem;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-weight: bold;
+}
+
+.admin-header-user {
+    font-weight: 600;
+}
+
+.admin-header-role {
+    font-size: 0.9rem;
+    color: #eebf63;
+    margin-left: -0.7rem;
+}
+
+.admin-header-avatar {
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    border-radius: 50%;
+    margin-left: 0.5rem;
+    border: 2px solid #eebf63;
+    display: inline-block;
+}
+
+/* Notification menu styling */
+.notification-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    min-width: 300px;
+    z-index: 1000;
+    display: none;
+    color: #333;
+}
+
+.notification-menu.show {
+    display: block;
+}
+
+.notification-menu-arrow {
+    position: absolute;
+    top: -8px;
+    right: 20px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid white;
+}
+
+.notification-menu-tabs {
+    display: flex;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.notification-tab {
+    flex: 1;
+    padding: 12px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-size: 14px;
+    color: #666;
+    transition: all 0.3s ease;
+}
+
+.notification-tab.active {
+    color: #1B76FC;
+    border-bottom: 2px solid #1B76FC;
+    background: #f8fafc;
+}
+
+.notification-list {
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 8px 0;
+}
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.notification-item:hover {
+    background: #f8fafc;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #666;
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 4px;
+    line-height: 1.3;
+}
+
+.notification-message {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.4;
+}
+
+.notification-time {
+    font-size: 12px;
+    color: #999;
+    margin-top: 4px;
+}
+
+.notification-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.notification-close:hover {
+    background: #e2e8f0;
+    color: #666;
+}

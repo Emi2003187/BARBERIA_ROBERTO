@@ -1,0 +1,60 @@
+/* help.css - styles for help/FAQ section */
+
+.faq-section {
+    width: 95%;
+    margin: 2rem auto 4rem auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.faq-section h2 {
+    font-size: 1.4rem;
+    color: #1B76FC;
+    margin-bottom: 0.8rem;
+    font-weight: 700;
+}
+
+.faq-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.2rem;
+}
+
+.faq-card {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 1.2rem 1.4rem;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    min-height: 120px;
+}
+
+.faq-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.faq-question {
+    font-size: 1.05rem;
+    color: #232946;
+    margin: 0 0 0.5rem 0;
+    font-weight: 700;
+}
+
+.faq-answer {
+    font-size: 0.92rem;
+    color: #667085;
+    margin: 0;
+    line-height: 1.45;
+}
+
+@media (max-width: 480px) {
+    .faq-section {
+        width: 95%;
+    }
+
+    .faq-card {
+        padding: 1rem;
+    }
+}
