@@ -17,13 +17,12 @@ const UserDataStep = ({ prevStep, handleSubmit, handleChange, values, loading, e
         setShowPassword(!showPassword);
     };
 
-    // Local wrappers to apply masking / basic restrictions before delegating to parent
     const localChange = (field) => (e) => {
         const raw = e.target.value;
 
         // Names: only letters and spaces
         if (field === 'nombres' || field === 'apellidos') {
-            if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]*$/.test(raw)) return; // ignore invalid characters
+            if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]*$/.test(raw)) return;
             // delegate to parent handler
             handleChange(field)({ target: { value: raw } });
             if (fieldErrors[field]) setFieldErrors({ ...fieldErrors, [field]: null });
@@ -58,7 +57,6 @@ const UserDataStep = ({ prevStep, handleSubmit, handleChange, values, loading, e
 
         if (!values.correo || !emailRegex.test(values.correo)) errors.correo = 'Introduce un correo válido.';
 
-        // Password: minimum 6 chars; you can tune this rule
         if (!values.password || values.password.length < 6) errors.password = 'La contraseña debe tener al menos 6 caracteres.';
 
         return errors;
@@ -71,7 +69,6 @@ const UserDataStep = ({ prevStep, handleSubmit, handleChange, values, loading, e
             setFieldErrors(errors);
             return;
         }
-        // All good, call parent submit handler
         handleSubmit(e);
     };
 

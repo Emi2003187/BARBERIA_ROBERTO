@@ -97,7 +97,7 @@ export const authService = {
     },
 
     // Confirmar reseteo de contraseña
-    confirmPasswordReset: async (token, newPassword) => {
+    confirmPasswordReset: async (email, token, newPassword) => {
         const url = `${NGROK_URL}/api/users/password-reset/confirm/`;
 
         const response = await fetch(url, {
@@ -108,7 +108,7 @@ export const authService = {
                 'ngrok-skip-browser-warning': 'true'
             },
             // El backend espera el token y la nueva contraseña
-            body: JSON.stringify({ token, new_password: newPassword }) 
+            body: JSON.stringify({email: email, token, new_password: newPassword }) 
         });
 
         const data = await response.json();

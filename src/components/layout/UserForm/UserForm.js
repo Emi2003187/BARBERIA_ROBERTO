@@ -255,7 +255,6 @@ const UserForm = ({ onClose, userId }) => {
     // Preparar datos Base
     const coreUserData = {
         username: formData.username,
-        correo: formData.email,
         rol: formData.type,
         nombres: formData.nombres,
         apellidos: formData.apellidos,
@@ -448,7 +447,7 @@ const UserForm = ({ onClose, userId }) => {
         </div>
         <div className={styles['form-group']}>
             <label>Correo</label>
-            <input type="email" name="email" value={formData.email} onChange={handleChange} className={styles['fieldErrors.email ? "input-error" : ""']} /> {/*{fieldErrors.email ? "input-error" : ""} */}
+            <input type="email" name="email" value={formData.email} disabled={isEditing} onChange={handleChange} className={styles['fieldErrors.email ? "input-error" : ""']} />
             {fieldErrors.email && <span style={{color: 'red', fontSize: '0.8rem'}}>{fieldErrors.email}</span>}
         </div>
       </div>
@@ -458,6 +457,7 @@ const UserForm = ({ onClose, userId }) => {
           <div className={styles['form-group']}>
             <label>Teléfono</label>
             <input type="tel" name="telefono" value={formData.telefono} onChange={handleChange} />
+            {fieldErrors.telefono && <span style={{color: 'red', fontSize: '0.8rem', display: 'block'}}>{fieldErrors.telefono}</span>}
           </div>
         )}
         

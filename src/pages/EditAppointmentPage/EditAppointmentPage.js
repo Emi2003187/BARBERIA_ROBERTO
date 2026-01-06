@@ -4,7 +4,8 @@ import Calendar from 'react-calendar';
 
 import 'react-calendar/dist/Calendar.css';
 import { appointmentService } from '../../services/appointmentService';
-import styles from '../CreateAppointmentPage/CreateAppointmentPage.module.css'; 
+import styles from '../CreateAppointmentPage/CreateAppointmentPage.module.css';
+import { filterPastTimes } from '../../utils/validations';
 
 // Helper: Combina un objeto Date y un string "HH:MM" en hora LOCAL 
 // y lo devuelve en formato ISO UTC para la API.
@@ -187,9 +188,9 @@ const EditAppointmentPage = () => {
 
               // Fallback si no hay horarios base
               let baseSlots = potentialSlots;
-              if (!baseSlots || baseSlots.length === 0) {
+              /*if (!baseSlots || baseSlots.length === 0) {
                  baseSlots = ['Sin disponibilidad'];
-              }
+              }*/
 
               // Filtrar citas del día seleccionado
               const dayAppointments = allAppointments.filter(appt => {
@@ -209,8 +210,19 @@ const EditAppointmentPage = () => {
               const finalSlots = baseSlots.filter(slot => {
                   return isSlotFree(slot, selectedService.duracion_minutos, otherAppointments);
               });
+
+              // Filtrar horas pasadas si la fecha es hoy
+                            // Pasamos los slots libres, la fecha seleccionada y 1 hora de buffer.
+                            const finalRealTimeSlots = filterPastTimes(finalSlots, selectedDate, 1);
               
-              setAvailableTimes(finalSlots);
+                            console.log(`Horarios Libres (Sin Colisión): ${finalSlots.length}`);
+                            console.log(`Horarios Finales (Futuros): ${finalRealTimeSlots.length}`);
+                            console.groupEnd();
+              
+                            console.log("Horarios Libres:", finalSlots.length);
+                            console.groupEnd();
+              
+                            setAvailableTimes(finalRealTimeSlots);
 
           } catch (error) {
               console.error("Error calculando disponibilidad", error);

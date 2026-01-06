@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { appointmentService } from '../../services/appointmentService';
 import { catalogService } from '../../services/catalogService';
 import styles from './CreateAppointmentPage.module.css';
+import { filterPastTimes } from '../../utils/validations';
 
 // Helper: Combina un objeto Date y un string "HH:MM" en hora LOCAL 
 // y lo devuelve en formato ISO UTC para la API.
@@ -162,10 +163,10 @@ const CreateAppointmentPage = () => {
               console.group(`🔍 DIAGNÓSTICO PARA: ${dateStr}`);
               console.log(`Barbero Perfil ID: ${selectedBarberId} | Barbero Usuario ID: ${barberUserId}`);
 
-              // PASO A: Horarios Base (Usa ID DE PERFIL)
+              // PASO A: Horarios Base
               let potentialSlots = await appointmentService.getAvailability(selectedBarberId, dateStr);
               if (!potentialSlots || potentialSlots.length === 0) {
-                 potentialSlots = ['10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '14:00', '14:30', '15:00', '16:00', '17:00'];
+                 potentialSlots = ['Sin horarios disponibles'];
               }
 
               // PASO B: Citas Reales (Usa ID DE USUARIO - ¡CORREGIDO!)
@@ -185,13 +186,30 @@ const CreateAppointmentPage = () => {
 
               // PASO D: Filtrar colisiones
               const finalSlots = potentialSlots.filter(slot => {
-                  return isSlotFree(slot, selectedService.duracion_minutos, dayAppointments);
-              });
+                    // Si es el mensaje de aviso, lo dejamos pasar sin verificar colisiones
+                    if (slot === 'Sin horarios disponibles') return true;
+                    
+                    return isSlotFree(slot, selectedService.duracion_minutos, dayAppointments);
+                });
+
+              // Filtrar horas pasadas si la fecha es hoy
+              // Pasamos los slots libres, la fecha seleccionada y 1 hora de buffer.
+              let finalRealTimeSlots;
+                // PROTECCIÓN: Si tenemos el mensaje de error, no filtramos por hora
+                if (finalSlots.includes('Sin horarios disponibles')) {
+                    finalRealTimeSlots = finalSlots;
+                } else {
+                    finalRealTimeSlots = filterPastTimes(finalSlots, selectedDate, 1);
+                }
+
+              console.log(`Horarios Libres (Sin Colisión): ${finalSlots.length}`);
+              console.log(`Horarios Finales (Futuros): ${finalRealTimeSlots.length}`);
+              console.groupEnd();
 
               console.log("Horarios Libres:", finalSlots.length);
               console.groupEnd();
 
-              setAvailableTimes(finalSlots);
+              setAvailableTimes(finalRealTimeSlots);
 
           } catch (error) {
               console.error("Error calculando disponibilidad", error);
@@ -210,10 +228,16 @@ const CreateAppointmentPage = () => {
           alert("Debes iniciar sesión para agendar.");
           return;
       }
+
+      if (!selectedTime || selectedTime === 'Sin horarios disponibles') {
+        alert("Por favor selecciona un horario válido (hora y minutos) para continuar.");
+        return;
+      }
       
       // Construir fecha ISO: "2025-11-28T17:00:00"
       // Combinamos la fecha seleccionada con la hora seleccionada
       const dateTimeIso = combineDateAndTime(selectedDate, selectedTime);
+      console.debug('CreateAppointmentPage: creating appointment at', dateTimeIso);
 
       const selectedBarberProfile = barbers.find(b => b.id === parseInt(selectedBarberId));
 
@@ -392,15 +416,33 @@ const CreateAppointmentPage = () => {
                         {loadingTimes ? (
                             <p>Buscando horarios...</p>
                         ) : availableTimes.length > 0 ? (
-                            availableTimes.map(time => (
-                                <button 
-                                    key={time}
-                                    className={`${styles['time-slot']} ${selectedTime === time ? styles['selected'] : ''}`}
-                                    onClick={() => setSelectedTime(time)}
-                                >
-                                    {time}
-                                </button>
-                            ))
+                            availableTimes.map(time => {
+                                // ¿Es este "horario" en realidad el mensaje de error?
+                                const isInvalid = time === 'Sin horarios disponibles';
+
+                                return (
+                                    <button 
+                                        key={time}
+                                        // Deshabilitamos si es el mensaje inválido
+                                        disabled={isInvalid}
+                                        className={`${styles['time-slot']} ${selectedTime === time ? styles['selected'] : ''}`}
+                                        onClick={() => {
+                                            // Solo permitimos seleccionar si NO es el mensaje inválido
+                                            if (!isInvalid) setSelectedTime(time);
+                                        }}
+                                        // Estilo visual opcional para que se vea gris/bloqueado
+                                        style={isInvalid ? { 
+                                            cursor: 'not-allowed', 
+                                            opacity: 0.6, 
+                                            backgroundColor: '#f0f0f0', 
+                                            color: '#999',
+                                            border: '1px solid #ddd'
+                                        } : {}}
+                                    >
+                                        {time}
+                                    </button>
+                                );
+                            })
                         ) : (
                             <p>No hay horarios disponibles para este día.</p>
                         )}

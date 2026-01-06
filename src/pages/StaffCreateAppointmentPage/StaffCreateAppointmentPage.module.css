@@ -241,6 +241,21 @@
   gap: 10px;
   margin-top: 20px;
 }
+
+.button-primary, .button-secondary {
+  flex-grow: 1; /* Hacen que ambos botones ocupen el mismo espacio */
+  padding: 15px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1.1em;
+  cursor: pointer;
+}
+
+.button-primary {
+  background-color: #0056e0;
+  color: white;
+}
+
 .form-actions .button-primary,
 .form-actions .button-secondary {
   flex: 1;

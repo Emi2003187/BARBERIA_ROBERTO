@@ -1,16 +1,28 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { userService } from '../../services/userService';
 import { appointmentService } from '../../services/appointmentService';
 import { catalogService } from '../../services/catalogService';
 import styles from './StaffCreateAppointmentPage.module.css';
 import Select from 'react-select';
+import { filterPastTimes } from '../../utils/validations';
 
 // Helper para formatear fecha para API (YYYY-MM-DD)
 const formatDateForApi = (date) => {
     return date.toISOString().split('T')[0];
+};
+
+// Helper: Combina un objeto Date y un string "HH:MM" en hora LOCAL y lo devuelve en ISO
+const combineDateAndTime = (dateObj, timeStr) => {
+    const localDate = new Date(dateObj);
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    localDate.setHours(hours);
+    localDate.setMinutes(minutes);
+    localDate.setSeconds(0);
+    localDate.setMilliseconds(0);
+    return localDate.toISOString();
 };
 
 // Helper para detectar colisiones de horarios
@@ -41,6 +53,20 @@ const isSlotFree = (slotTime, serviceDuration, dayAppointments) => {
 
 const StaffCreateAppointmentPage = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    
+    const isAdminView = location.pathname.includes('/admin');
+    const isBarberView = location.pathname.includes('/barberos');
+    
+    const handleRedirect = () => {
+        if (isAdminView) {
+            navigate('/admin/citas');
+        } else if (isBarberView) {
+            navigate('/barberos/citas');
+        } else {
+            navigate('/clientes/mis-citas');
+        }
+    };
   
   // Estados de datos para el catálogo
   const [services, setServices] = useState([]);
@@ -135,9 +161,9 @@ const StaffCreateAppointmentPage = () => {
 
               // Fallback si no hay horarios base
               let baseSlots = potentialSlots;
-              if (!baseSlots || baseSlots.length === 0) {
+              /*if (!baseSlots || baseSlots.length === 0) {
                    baseSlots = ['Sin disponibilidad'];
-              }
+              }*/
 
               // Filtrar citas del día
               const dayAppointments = allAppointments.filter(appt => {
@@ -155,7 +181,18 @@ const StaffCreateAppointmentPage = () => {
                   return isSlotFree(slot, selectedService.duracion_minutos, dayAppointments);
               });
 
-              setAvailableTimes(finalSlots);
+              // Filtrar horas pasadas si la fecha es hoy
+                // Pasamos los slots libres, la fecha seleccionada y 1 hora de buffer.
+                const finalRealTimeSlots = filterPastTimes(finalSlots, selectedDate, 1);
+              
+                console.log(`Horarios Libres (Sin Colisión): ${finalSlots.length}`);
+                console.log(`Horarios Finales (Futuros): ${finalRealTimeSlots.length}`);
+                console.groupEnd();
+              
+                console.log("Horarios Libres:", finalSlots.length);
+                console.groupEnd();
+              
+                setAvailableTimes(finalRealTimeSlots);
 
           } catch (error) {
               console.error("Error calculando disponibilidad", error);
@@ -207,15 +244,16 @@ const StaffCreateAppointmentPage = () => {
           
           try {
               const dateStr = formatDateForApi(selectedDate);
-              // Llamada al endpoint "Inteligente"
+                      // Llamada al endpoint "Inteligente"
               const times = await appointmentService.getAvailability(selectedBarberId, dateStr);
               
-              // Si el endpoint no existe aún, usamos datos falsos para probar el UI
               if (!times || times.length === 0) {
                   // Simulación temporal
-                  setAvailableTimes(['Sin disponibilidad']); 
+                  //setAvailableTimes(['Sin disponibilidad']); 
               } else {
-                  setAvailableTimes(times);
+                  // Filtramos horas pasadas (caso de fecha = hoy)
+                  const futureTimes = filterPastTimes(times, selectedDate, 1);
+                  setAvailableTimes(futureTimes);
               }
           } catch (error) {
               console.error("Error obteniendo disponibilidad", error);
@@ -246,10 +284,9 @@ const StaffCreateAppointmentPage = () => {
       // Extraemos el ID REAL del usuario para la cita
       const realBarberUserId = barberProfile.usuario.id;
       
-      // Construir fecha ISO: "2025-11-28T17:00:00"
-      // Combinamos la fecha seleccionada con la hora seleccionada
-      const datePart = formatDateForApi(selectedDate); // "2025-11-28"
-      const dateTimeIso = `${datePart}T${selectedTime}:00`;
+      // Construir fecha ISO usando zona local para evitar desfases
+      const dateTimeIso = combineDateAndTime(selectedDate, selectedTime);
+      console.debug('StaffCreateAppointmentPage: creating appointment at', dateTimeIso);
 
       const payload = {
           cliente_id: selectedClientId,
@@ -266,7 +303,7 @@ const StaffCreateAppointmentPage = () => {
       try {
           await appointmentService.createAppointment(payload);
           alert("¡Cita agendada exitosamente para el cliente!");
-          navigate('/admin/citas')
+          handleRedirect();
       } catch (error) {
           alert("Error al agendar: " + error.message);
       }
@@ -484,6 +521,9 @@ const StaffCreateAppointmentPage = () => {
                             disabled={!selectedTime}
                         >
                             Confirmar Cita
+                        </button>
+                        <button className={styles['button-secondary']} onClick={() => handleRedirect()}>
+                            Cancelar
                         </button>
                     </div>
                 </>

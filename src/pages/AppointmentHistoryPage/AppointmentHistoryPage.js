@@ -122,7 +122,7 @@ const AppointmentHistoryPage = () => {
                       <td>
                           <strong>{appt.servicio?.nombre}</strong>
                           <br/>
-                          <small style={{color: '#666'}}>${appt.servicio?.precio}</small>
+                          <small style={{color: '#42d135ff'}}>${appt.servicio?.precio}</small>
                       </td>
 
                       {/* CLIENTE: Acceso directo (JSON plano de /citas/) */}

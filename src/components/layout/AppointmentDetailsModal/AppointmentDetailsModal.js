@@ -1,11 +1,41 @@
-import React from 'react';
 import styles from './AppointmentDetailsModal.module.css';
+import React, { useState, useEffect } from 'react';
 
 const AppointmentDetailsModal = ({ date, appointments, onStatusChange, onClose }) => {
-  
+  // Local state so we can animate/optimistically update rows
+  const [localAppointments, setLocalAppointments] = useState(appointments || []);
+  // Map of recent changes: { [id]: 'pending'|'success'|'error' }
+  const [recentChanges, setRecentChanges] = useState({});
+
+  useEffect(() => {
+    setLocalAppointments(appointments || []);
+  }, [appointments]);
+
   // Helper para hora
   const getTime = (isoString) => {
       return new Date(isoString).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+  };
+
+  const performStatusChange = async (id, newStatus) => {
+    // Mark as pending while we call the parent handler
+    setRecentChanges(prev => ({ ...prev, [id]: 'pending' }));
+
+    try {
+      await onStatusChange(id, newStatus);
+
+      // Update local copy (optimistic final state)
+      setLocalAppointments(prev => prev.map(a => a.id === id ? { ...a, estado: newStatus } : a));
+
+      // Trigger success animation
+      setRecentChanges(prev => ({ ...prev, [id]: 'success' }));
+      // remove flag after animation duration
+      setTimeout(() => setRecentChanges(prev => { const copy = { ...prev }; delete copy[id]; return copy; }), 1800);
+    } catch (err) {
+      console.error('Error changing status:', err);
+      // Trigger error animation
+      setRecentChanges(prev => ({ ...prev, [id]: 'error' }));
+      setTimeout(() => setRecentChanges(prev => { const copy = { ...prev }; delete copy[id]; return copy; }), 2200);
+    }
   };
 
   return (
@@ -13,7 +43,7 @@ const AppointmentDetailsModal = ({ date, appointments, onStatusChange, onClose }
       <h2 className={styles['.modal-title-details']}>Citas del {date}</h2>
       
       <div className={styles['appointments-table-container']}>
-        {appointments.length === 0 ? (
+        {localAppointments.length === 0 ? (
             <p>No hay citas activas.</p>
         ) : (
             <table className={styles['appointments-table']}>
@@ -27,8 +57,8 @@ const AppointmentDetailsModal = ({ date, appointments, onStatusChange, onClose }
                     </tr>
                 </thead>
                 <tbody>
-                    {appointments.map(appt => (
-                        <tr key={appt.id}>
+                    {localAppointments.map(appt => (
+                        <tr key={appt.id} className={recentChanges[appt.id] ? styles[`row-${recentChanges[appt.id]}`] : ''}>
                             <td><strong>{getTime(appt.fecha_hora)}</strong></td>
                             <td>
                                 {appt.cliente.nombres}
@@ -38,7 +68,7 @@ const AppointmentDetailsModal = ({ date, appointments, onStatusChange, onClose }
                             <td>{appt.servicio.nombre}</td>
                             <td>
                                 {/* Usamos el nombre del estado como clase CSS dinámicamente */}
-                                <span className={`${styles.badge} ${styles[appt.estado]}`}>
+                                <span className={`${styles.badge} ${styles[appt.estado]} ${recentChanges[appt.id] === 'success' ? styles['badge-flash-success'] : ''} ${recentChanges[appt.id] === 'error' ? styles['badge-flash-error'] : ''}`}>
                                     {appt.estado}
                                 </span>
                             </td>
@@ -48,7 +78,7 @@ const AppointmentDetailsModal = ({ date, appointments, onStatusChange, onClose }
                                     {appt.estado !== 'CANCELADA' && appt.estado !== 'COMPLETADA' && (
                                         <button 
                                             className={styles.btnComplete}
-                                            onClick={() => onStatusChange(appt.id, 'COMPLETADA')}
+                                            onClick={() => performStatusChange(appt.id, 'COMPLETADA')}
                                             title="Marcar como Completada"
                                         >
                                             ✓
@@ -61,7 +91,7 @@ const AppointmentDetailsModal = ({ date, appointments, onStatusChange, onClose }
                                             className={styles.btnCancel}
                                             onClick={() => {
                                                 if(window.confirm('¿Cancelar esta cita?')) 
-                                                    onStatusChange(appt.id, 'CANCELADA');
+                                                    performStatusChange(appt.id, 'CANCELADA');
                                             }}
                                             title="Cancelar Cita"
                                         >

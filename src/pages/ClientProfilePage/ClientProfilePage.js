@@ -17,6 +17,8 @@ const ClientProfilePage = () => {
     const [isEditing, setIsEditing] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
 
+    const isDisabled = 1;
+
     // Errores por campo (validación)
     const [fieldErrors, setFieldErrors] = useState({});
 
@@ -397,7 +399,7 @@ const ClientProfilePage = () => {
                                 name="email"
                                 value={formData.email} 
                                 onChange={handleChange} 
-                                disabled={!isEditing}
+                                disabled={isDisabled}
                             />
                             {fieldErrors.email && <span style={{color: 'red', fontSize: '0.8rem'}}>{fieldErrors.email}</span>}
                         </div>

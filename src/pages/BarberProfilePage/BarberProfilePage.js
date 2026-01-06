@@ -11,6 +11,8 @@ const BarberProfilePage = () => {
     
     const [profileData, setProfileData] = useState(null); 
     const [loading, setLoading] = useState(true);
+
+    const isDisabled = 1;
     
     const [isEditing, setIsEditing] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
@@ -312,7 +314,7 @@ const BarberProfilePage = () => {
                         </div>
                         <div className={styles.formGroup}>
                             <label>Correo</label>
-                            <input className={styles.input} name="email" value={formData.email} onChange={handleChange} disabled={!isEditing} />
+                            <input className={styles.input} name="email" value={formData.email} onChange={handleChange} disabled={isDisabled} />
                             {fieldErrors.email && <span style={{color: 'red', fontSize: '0.8rem'}}>{fieldErrors.email}</span>}
                         </div>
 

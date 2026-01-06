@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../../services/authService';
-import styles from '../LoginPage/LoginPage.module.css'; // Reutilizamos estilos
+import styles from '../LoginPage/LoginPage.module.css';
 
 const PassResetPage = () => {
     const navigate = useNavigate();
@@ -53,7 +53,7 @@ const PassResetPage = () => {
         setMessage(null);
 
         try {
-            await authService.confirmPasswordReset(token, new_password);
+            await authService.confirmPasswordReset(email, token, new_password);
             alert('¡Contraseña restablecida con éxito! Ahora puedes iniciar sesión.');
             navigate('/login');
         } catch (err) {
@@ -131,16 +131,20 @@ const PassResetPage = () => {
 
                             <div className={styles['form-group']}>
                                 <label htmlFor="newPassword">Nueva Contraseña</label>
+                            </div>
+                            <div className={styles['inputWrapper']}>
                                 <input 
                                     type={showPassword ? "text" : "password"} 
+                                    className={styles['inputField']}
                                     id="newPassword" 
                                     value={new_password}
                                     onChange={(e) => setPassword(e.target.value)}
+                                    style={{ paddingRight: '10px' }}
                                     placeholder="Mínimo 8 caracteres"
                                     required
                                 />
                                 <span 
-                                  className={styles['password-toggle-icon']}
+                                  className={styles['iconButton']}
                                   onClick={togglePasswordVisibility}
                                 >
                                   <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>

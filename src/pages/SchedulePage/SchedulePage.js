@@ -215,7 +215,7 @@ const SchedulePage = () => {
           alert('Ajustes generales actualizados.');
       } catch (error) {
           console.error(error);
-          alert('Error al guardar ajustes generales.');
+          // alert('Error al guardar ajustes generales.');
       } finally {
           setSavingSettings(false);
       }

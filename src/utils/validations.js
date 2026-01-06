@@ -1,7 +1,7 @@
 const BLACKLIST = [
     'admin', 'root', 'master', 'superuser', 'pendejo', 'baboso', 'idiota', 'imbecil', 'imbécil' ,'tonto', 'estupido', 'cretino', 'tarado', 
     'verga', 'chingar', 'joder', 'puta', 'mierda', 'culero', 'puto', 'zorra', 'cabrón', 'puto', 'gilipollas', 'coño', 'carajo', 'chinga',
-    'chinga tu madre', 'hijo de puta', 'cabron'
+    'chinga tu madre', 'hijo de puta', 'cabron', '   ', 'ññ', 'moderador', '/', '\\', 'null', 'undefined', 'NaN'
     ];
 
 /**
@@ -54,4 +54,44 @@ export const getFriendlyErrorMessage = (error) => {
 
     // Si hay datos pero no reconocemos el campo
     return "Verifica los datos ingresados.";
+};
+
+/**
+ * Filtra las horas disponibles basándose en si la fecha es hoy y la hora actual.
+ * @param {Array} timeSlots - Array de strings ["09:00", "09:30", ...]
+ * @param {Date|string} selectedDate - La fecha que eligió el usuario
+ * @param {number} bufferHours - Horas de antelación requeridas (default 1)
+ */
+export const filterPastTimes = (timeSlots, selectedDate, bufferHours = 1) => {
+    if (!selectedDate || !timeSlots) return [];
+
+    const now = new Date();
+    const targetDate = new Date(selectedDate);
+
+    // Verificar si la fecha seleccionada es HOY (comparamos día, mes y año)
+    const isToday = targetDate.getDate() === now.getDate() &&
+                    targetDate.getMonth() === now.getMonth() &&
+                    targetDate.getFullYear() === now.getFullYear();
+
+    // Si NO es hoy (es mañana o futuro), mostramos todas las horas
+    if (!isToday) {
+        // Opcional: Si la fecha es anterior a hoy (ayer), devolver array vacío
+        if (targetDate < new Date().setHours(0,0,0,0)) return []; 
+        return timeSlots;
+    }
+
+    // Si ES hoy, filtramos:
+    return timeSlots.filter(time => {
+        const [hours, minutes] = time.split(':').map(Number);
+        
+        // Creamos una fecha objeto para esa hora específica del slot
+        const slotTime = new Date(now); 
+        slotTime.setHours(hours, minutes, 0, 0);
+
+        // Calculamos el límite (Ahora + Buffer)
+        const limitTime = new Date(now.getTime() + (bufferHours * 60 * 60 * 1000));
+
+        // Solo pasa si la hora del slot es mayor al límite
+        return slotTime > limitTime;
+    });
 };
